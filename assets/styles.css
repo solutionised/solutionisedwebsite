@@ -162,3 +162,11 @@ h2.group { font-size: clamp(1.4rem, 2.4vw, 1.8rem); text-align: center; margin-b
 .cta .foot-links { justify-content: center; gap: 0 22px; }
 .cta .foot-links a { color: #fff; }
 .cta .small { font-size: .85rem; color: #bdbdbd; margin-top: 4px; }
+
+/* Bespoke band on the home page (owner, 20 Dec) */
+.bespoke { background: var(--navy); color: var(--white); border-radius: var(--radius); padding: 26px 24px 28px; text-align: center; }
+.bespoke h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: .4em; }
+.bespoke p { max-width: 760px; margin: 0 auto 16px; color: #dfe6f5; }
+.bespoke p:last-child { margin-bottom: 0; }
+.bespoke .btn { background: var(--white); color: var(--navy); }
+.bespoke .btn:hover { background: #e6ecf8; }

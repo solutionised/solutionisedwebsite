@@ -163,6 +163,15 @@ def home():
     </div>
   </div>
 </section>
+<section class="section tight" aria-labelledby="bespoke">
+  <div class="wrap">
+    <div class="bespoke">
+      <h2 id="bespoke">Bespoke and customisable platforms</h2>
+      <p>Need something built around the way you work? As well as our own products, we design, build and host bespoke and customisable platforms for organisations, from tailoring aylanex or Diarynex to a new system of your own.</p>
+      <p><a class="btn" href="{L('contact/', d)}">Contact us to enquire</a></p>
+    </div>
+  </div>
+</section>
 <section class="section tight">
   <div class="wrap">
     <div class="cards three">
