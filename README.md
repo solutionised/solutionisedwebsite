@@ -1,0 +1,34 @@
+# solutionised.com website
+
+The static site for www.solutionised.com. Same layout as the 2025 site (navy header bar, photo hero, grey body, bordered cards, black expertise panel, black call-to-action band), with updated content for aylanex and Diarynex.
+
+No cookies, no tracking, no third-party scripts. Fonts (Montserrat, Inter, SIL Open Font License) are served from the site itself.
+
+## Before going live: check these
+
+1. **Logo**: `assets/logo.svg` is a placeholder wordmark. Replace it with the new logo, keeping the file name (or change the `<img>` in the header via `build/build.py`).
+2. **Hero photo** (optional): the hero uses a navy gradient. To add a photo, put a licensed image at `assets/hero.jpg` and add `.hero { --hero-image: url("hero.jpg"); }` to `assets/styles.css`. Don't reuse the old site-builder stock photo unless you hold the licence.
+3. **aylanex modules** (`aylanex/`): risk assessments, change management, compliance monitoring, access centre, carbon measurement (founding members), reports and printing. Remove anything not live.
+4. **Legal drafts**: privacy notice and website terms are marked "Draft for review". Ask your solicitor to check them, then remove the draft lines.
+5. **Contact**: email only for now. A contact form can be added later as an Azure Function with Cloudflare Turnstile.
+
+## Deploy: Azure Static Web Apps behind Cloudflare
+
+1. Create a private GitHub repo, `solutionised/solutionisedwebsite`, and add these files at the root.
+2. In the Azure portal (bernard.admin@), create a **Static Web App**, Free plan, linked to that repo, branch `main`. Build preset **Custom**, app location `/`, no output location, no API.
+   Azure adds a GitHub Actions workflow: every pull request gets a preview address, and merging to `main` goes live.
+3. Check the Azure address (`*.azurestaticapps.net`): pages, redirects (try `/PRISMA/` and `/Contact-Us/`) and the 404 page.
+4. In Cloudflare (DNS for solutionised.com already moved, with email records checked):
+   - `www` → CNAME to the Azure address, **DNS only** (grey cloud) at first.
+   - In Azure, Custom domains → add `www.solutionised.com`, wait for it to be validated.
+   - Apex `solutionised.com`: add it in Azure with TXT validation, or use a Cloudflare redirect rule from `solutionised.com/*` to `https://www.solutionised.com/$1` (301).
+   - Once Azure shows both as ready, switch the `www` record to **Proxied** (orange cloud). SSL/TLS mode **Full (strict)**, Always Use HTTPS on.
+5. After launch: Google Search Console and Bing Webmaster Tools (submit `sitemap.xml`), UptimeRobot, securityheaders.com, Lighthouse. Optional: Cloudflare Web Analytics (cookie-free; the security policy already allows it).
+6. Cancel the Namecheap hosting plan after a clean week. Keep the old-site backup zip.
+
+## Files
+
+- `staticwebapp.config.json`: 301 redirects from every old page, security headers, 404 page
+- `.well-known/security.txt`: security contact (expires 1 Dec 2027; renew before then)
+- `robots.txt`, `sitemap.xml`
+- `build/build.py`: generates every page. Edit content there and run `python3 build/build.py`. `--preview` makes a copy whose links work when opened from disk.

@@ -1,0 +1,590 @@
+"""Builds the Solutionised website into the repo root.
+
+python3 build.py            -> site for Azure Static Web Apps (links like aylanex/)
+python3 build.py --preview  -> same pages, links end in index.html (for previewing anywhere)
+"""
+import json, sys, datetime, pathlib, html
+
+PREVIEW = "--preview" in sys.argv
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "site-preview" if PREVIEW else ROOT
+YEAR = 2026
+SITE = "https://www.solutionised.com"
+
+COMPANY = {
+    "name": "Solutionised Ltd",
+    "number": "SC887953",
+    "office": "1 The Carriages, Northern Road, Kintore, Aberdeenshire AB51 0TL",
+    "ico": "ZC162969",
+    "email": "enquiries@solutionised.com",
+    "ce_cert": "69378b22-d1a4-47d0-8637-d3ec86e3a2d9",
+}
+
+# ---------- icons (simple line icons, drawn for this site) ----------
+def icon(name):
+    paths = {
+        "shield": '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+        "id": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13h4"/>',
+        "cloud": '<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.3 4.4 4.4 0 0 0 7 18z"/>',
+        "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
+        "lock": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        "key": '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/>',
+        "calendar": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        "tools": '<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z"/>',
+        "clipboard": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12l2 2 4-4M8.5 17h7"/>',
+        "support": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        "code": '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    }
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            + paths[name] + '</svg>')
+
+TRUST = [
+    ("shield", "Cyber Essentials certified", f"Solutionised Ltd, certificate {COMPANY['ce_cert']}"),
+    ("id", "Registered with the ICO", f"The UK's data protection regulator, registration {COMPANY['ico']}"),
+    ("cloud", "Hosted in the UK", "Product data is kept on Microsoft Azure, UK South"),
+    ("globe", "Protected by Cloudflare", "Website security and protection from harmful bots"),
+    ("key", "Two-step sign-in", "Every Diarynex business account uses two-step sign-in or a passkey"),
+    ("lock", "Card payments by Stripe", "For Diarynex: PCI DSS Level 1, and card details never reach Diarynex"),
+]
+
+def trust_list():
+    items = "".join(
+        f'<li>{icon(i)}<span><strong>{html.escape(t)}</strong><span>{html.escape(d)}</span></span></li>'
+        for i, t, d in TRUST)
+    return f'<ul class="trust">{items}</ul>'
+
+# ---------- page shell ----------
+NAV = [("", "Home"), ("aylanex/", "aylanex"), ("diarynex/", "Diarynex"), ("security/", "Trust & security"), ("about/", "About"), ("contact/", "Contact")]
+FOOT = [("privacy/", "Privacy"), ("cookies/", "Cookies"), ("terms/", "Website terms"), ("accessibility/", "Accessibility"), ("contact/", "Contact")]
+
+def link(prefix, path):
+    if PREVIEW:
+        return prefix + (path + "index.html")
+    return prefix + path if path else (prefix or "./")
+
+def page(path, title, description, body, hero=None, small=False):
+    depth = path.count("/")
+    prefix = "../" * depth
+    canonical = SITE + "/" + path
+    nav = "".join(
+        f'<li><a href="{link(prefix, p)}"{" aria-current=\"page\"" if p == path else ""}>{html.escape(n)}</a></li>'
+        for p, n in NAV)
+    foot = "".join(f'<li><a href="{link(prefix, p)}">{html.escape(n)}</a></li>' for p, n in FOOT)
+    hero_html = ""
+    if hero:
+        h1, sub = hero
+        hero_html = (f'<section class="hero{" small" if small else ""}"><h1>{h1}</h1>'
+                     + (f"<p>{sub}</p>" if sub else "") + "</section>")
+    doc = f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(description)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Solutionised">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{SITE}/assets/share.png">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b2a5c">
+<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{prefix}assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="{link(prefix, '')}"><img src="{prefix}assets/logo.svg" alt="Solutionised home" width="210" height="56"></a>
+    <nav aria-label="Main"><ul class="nav">{nav}</ul></nav>
+  </div>
+</header>
+{hero_html}
+<main id="main">
+{body}
+</main>
+<section class="cta" aria-label="Get in touch">
+  <a class="btn" href="{link(prefix, 'contact/')}">Get in Touch</a>
+  <p>Talk to Solutionised about aylanex, Diarynex or a project of your own.</p>
+  <p>{COMPANY['name']} · Company No. {COMPANY['number']} · ICO Reg. {COMPANY['ico']}</p>
+</section>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer"><ul class="foot-links">{foot}</ul></nav>
+    <div class="company">
+      <p><strong>{COMPANY['name']}</strong>, registered in Scotland, company number {COMPANY['number']}.</p>
+      <p>Registered office: {COMPANY['office']}.</p>
+      <p>aylanex and Diarynex are products of {COMPANY['name']}. © {YEAR} {COMPANY['name']}.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+"""
+    target = OUT / path / "index.html" if path else OUT / "index.html"
+    if path == "404":
+        target = OUT / "404.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(doc, encoding="utf-8")
+
+def L(path, depth):  # link helper inside bodies
+    return link("../" * depth, path)
+
+# ---------- pages ----------
+def home():
+    d = 0
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <h2 class="big">Why Choose Solutionised?</h2>
+    <div class="prose">
+      <p class="lead">Solutionised is a Scottish software company. We build and run two products: <strong>aylanex</strong>, for safety, compliance and operations, and <strong>Diarynex</strong>, for online booking.</p>
+      <p>Both are built, hosted and supported by us from the UK, with your data kept on Microsoft Azure in the UK. Solutionised holds Cyber Essentials certification and is registered with the Information Commissioner's Office.</p>
+      <p>As a small, focused team we work closely with every customer. We listen, we answer quickly, and we keep improving our products with the people who use them. Where a customer needs something more, we can also tailor, integrate or build software around the way they work.</p>
+    </div>
+  </div>
+</section>
+<section class="section tight" aria-labelledby="products">
+  <div class="wrap">
+    <h2 class="big" id="products">Our Products</h2>
+    <div class="cards">
+      <article class="card product">
+        <h3 class="title">aylanex</h3>
+        <p class="kicker">Safety, compliance and operations</p>
+        <p>Nine modules in one secure online system: incidents, emergency notifications, crisis management, risk assessments, change, compliance monitoring, documents, equipment and carbon. Built for organisations that need clear records, the right approvals and evidence ready for an audit.</p>
+        <p class="actions"><a class="btn navy" href="{L('aylanex/', d)}">About aylanex</a></p>
+      </article>
+      <article class="card product">
+        <h3 class="title">Diarynex</h3>
+        <p class="kicker">Online booking for your business</p>
+        <p>Simple online booking for UK sole traders and small teams: salons, clinics and service professionals. Customers book 24/7, payments go straight to your own Stripe account with no commission, and reminders go out automatically.</p>
+        <p class="actions"><a class="btn navy" href="{L('diarynex/', d)}">About Diarynex</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap">
+    <div class="cards three">
+      <article class="card">
+        <h3 class="title">Cutting Edge Innovation</h3>
+        <p class="kicker">Our vision</p>
+        <p>We combine innovation and expertise to build software that solves real operational problems and helps organisations grow.</p>
+      </article>
+      <article class="card">
+        <h3 class="title">Tailored Problem Solving</h3>
+        <p class="kicker">Built around you</p>
+        <p>Our products are shaped by the people who use them. Where you need more, we tailor, integrate or build around the way you work.</p>
+      </article>
+      <article class="card">
+        <h3 class="title">Reliable Technology Services</h3>
+        <p class="kicker">Secure by design</p>
+        <p>UK hosting on Microsoft Azure, Cloudflare protection, secure sign-in and Cyber Essentials certification, as standard.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap">
+    <div class="panel">
+      <h2>Our Expertise</h2>
+      <p>How Solutionised uses technology to solve problems and drive growth.</p>
+      <ul class="tiles">
+        <li>{icon('clipboard')}Compliance software</li>
+        <li>{icon('calendar')}Online booking</li>
+        <li>{icon('cloud')}UK cloud hosting on Azure</li>
+        <li>{icon('code')}Customised software</li>
+        <li>{icon('tools')}Onboarding and set-up</li>
+        <li>{icon('support')}UK technical support</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="section tight" aria-labelledby="trust">
+  <div class="wrap">
+    <h2 class="big" id="trust">Security you can rely on</h2>
+    {trust_list()}
+    <p class="center mt"><a href="{L('security/', d)}">How we keep your data safe</a></p>
+  </div>
+</section>
+"""
+    page("", "Solutionised | UK software for compliance and online booking",
+         "Solutionised Ltd is a Scottish software company. We build aylanex, for safety, compliance and operations, and Diarynex, for online booking. UK hosted and Cyber Essentials certified.",
+         body, hero=("Innovative technology solutions to transform your challenges into opportunities",
+                     "Home of aylanex and Diarynex, built and supported in the UK"))
+
+AYLANEX_GROUPS = [
+    ("safety", "Safety and incidents", [
+        ("Incident Management",
+         "Report incidents quickly and follow each one from first review to closure, with the report, investigation, evidence and corrective actions on one record.",
+         ["Incident reporting, including by QR code displayed at your sites",
+          "Optional body map to record injuries, condition and treatment",
+          "Investigations, evidence and corrective actions with owners and due dates",
+          "Safety alerts to staff",
+          "Analytics, calendar and compiled reports in print and PDF",
+          "Roles for reporters, investigators, department managers and administrators"]),
+        ("Incident Emergency Notifications",
+         "Send a safety alert or critical message to chosen groups by email and SMS, and keep everyone updated as the situation changes.",
+         ["Alerts by email and, where a mobile number is held, by SMS",
+          "Notification and email groups, set up in advance",
+          "Follow-up updates and closing messages",
+          "A full log: when each message went, who sent it and how many emails and texts went out"]),
+        ("Crisis Management",
+         "A live workspace to coordinate a major incident or a training exercise, saved afterwards as a complete record.",
+         ["A timed log of events and decisions",
+          "Task list, scene brief, attendance and the next meeting in one place",
+          "Notifications to the people involved",
+          "Closed crisis logs kept for review and lessons learned"]),
+    ]),
+    ("risk", "Risk and change", [
+        ("Risk Assessments",
+         "Write, approve, share and review risk assessments, including COSHH and PUWER, from one register.",
+         ["General risk assessments with a hazard library and rating bands",
+          "COSHH assessments for hazardous substances, following the 20 sections of the COSHH sheet",
+          "PUWER assessments for work equipment, with a checklist and overall risk",
+          "Approvals, and acknowledgements from the staff who must read each assessment",
+          "A heat map of risk, review dates and reminders",
+          "Register with filters and exports, reports by department, site, rating, hazard or assessor, and printing"]),
+        ("Management of Change",
+         "Control changes to your operations, so nothing goes ahead without the right assessment and approval.",
+         ["Raise a change request and follow it through to completion",
+          "Change types, approval routes and risk bands set by your organisation",
+          "Assessment, approvals and the parties affected and notified",
+          "Post-change review",
+          "KPIs for the changes in your scope"]),
+    ]),
+    ("compliance", "Compliance and documents", [
+        ("Compliance Monitoring",
+         "Know what your organisation must comply with, who owns each requirement, and whether checks are done on time.",
+         ["A register of obligations, each with an owner and how often it is checked",
+          "A yearly programme of checks, with checklists and reminders",
+          "Findings and the actions that put them right, with owners",
+          "Periodic assurance returns from each area, with due dates",
+          "Department KPIs with targets and Green, Amber and Red thresholds",
+          "Annual review and declaration, then roll the programme into the next year",
+          "Dashboards and reports for any department, site, area, category, person or period, with exports"]),
+        ("DocuLibrary",
+         "Your controlled document library: every new version goes through approval, is published, and can be issued to the staff who must read it.",
+         ["Controlled document tree, with categories and chapters",
+          "Versions and revision history",
+          "Approval workflows, including standard workflows you set up once",
+          "Issue documents to staff to read and acknowledge, with each response and its time recorded",
+          "Scheduled reviews, reminders and record retention",
+          "Compliance dashboard showing who has read and acknowledged what, by department"]),
+    ]),
+    ("assets", "Assets and environment", [
+        ("Equipment Management",
+         "Keep track of the equipment, PPE and vehicles your organisation looks after: where each item is, its status, maintenance and history.",
+         ["Equipment, PPE and vehicle registers",
+          "Maintenance records, and what is due",
+          "Sites, locations and storage",
+          "Documents attached to each item",
+          "Search, filters, reports and printing",
+          "Archive of retired items, with their history kept"]),
+        ("Carbon Measurement",
+         "Record the activity figures behind your organisation's carbon footprint and report on them.",
+         ["Monthly readings entered by departments and sites",
+          "Period totals reported by approved suppliers and other outside organisations",
+          "Greenhouse gas conversion factors, including the UK government (DESNZ) factor sets",
+          "Measurables set up for each site",
+          "Carbon reports"]),
+    ]),
+]
+
+AYLANEX_PLATFORM = [
+    ("Access Centre", "Manage people, departments, sites and locations, and give each person the right level in each module: standard, editor or admin. Includes quarterly access reviews and a record of every change."),
+    ("Sign-in", "Microsoft single sign-on with your organisation's own rules, or a password with two-step verification."),
+    ("Your own environment", "Each customer has its own hosted environment on Microsoft Azure in the UK, and sees only its own data and the modules it chose."),
+    ("Help in every module", "Plain-English help for the page you are on, and guided tours of each screen."),
+    ("Group and multi-site", "See several sites together, with a roll-up across your group."),
+    ("Data export and trust", "Export your data, and a Trust and compliance page in the product."),
+]
+
+def aylanex():
+    d = 1
+    jump = " · ".join(f'<a href="#{gid}">{html.escape(gname)}</a>' for gid, gname, _ in AYLANEX_GROUPS)
+    groups = ""
+    for gid, gname, mods in AYLANEX_GROUPS:
+        cards = ""
+        for name, purpose, contains in mods:
+            items = "".join(f"<li>{html.escape(c)}</li>" for c in contains)
+            cards += (f'<li class="module"><h3>{html.escape(name)}</h3><p>{html.escape(purpose)}</p>'
+                      f'<p class="contains">What it includes</p><ul>{items}</ul></li>')
+        groups += (f'<section class="section tight" id="{gid}" aria-labelledby="{gid}-h"><div class="wrap">'
+                   f'<h2 class="group" id="{gid}-h">{html.escape(gname)}</h2><ul class="modules">{cards}</ul></div></section>')
+    plat = "".join(f"<li><h3>{html.escape(t)}</h3><p>{html.escape(x)}</p></li>" for t, x in AYLANEX_PLATFORM)
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <p class="lead">aylanex brings safety, compliance and operational records into one secure online system, so your team works from the same information and you are ready for an audit at any time.</p>
+      <p>Choose the modules you need. Each one works on its own and alongside the others, with the same people, departments and sites across them all.</p>
+    </div>
+    <p class="jump center">Modules: {jump}</p>
+  </div>
+</section>
+{groups}
+<section class="section tight" aria-labelledby="platform">
+  <div class="wrap">
+    <h2 class="group" id="platform">Included with every module</h2>
+    <ul class="features">{plat}</ul>
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap">
+    <div class="panel">
+      <h2>Built for trust</h2>
+      <p>Hosted on Microsoft Azure in the UK. Built and supported by Solutionised Ltd, a Cyber Essentials certified company.</p>
+      <p><a class="btn" href="https://www.aylanex.com">Visit aylanex.com</a></p>
+    </div>
+  </div>
+</section>
+"""
+    page("aylanex/", "aylanex | Safety, compliance and operations software | Solutionised",
+         "aylanex modules: incident management, emergency notifications, crisis management, risk assessments (including COSHH and PUWER), management of change, compliance monitoring, document control, equipment management and carbon measurement. UK hosted.",
+         body, hero=("aylanex", "Safety, compliance and operations software"), small=True)
+
+def diarynex():
+    d = 1
+    feats = [
+        ("24/7 online booking", "Customers find you, choose a service and book at any time, from any device."),
+        ("No commission", "Card payments go straight into your own Stripe account. Diarynex never takes a cut of what your customers pay."),
+        ("Deposits and payments", "Take a fixed or percentage deposit, the full price or nothing up front, with your own cancellation rules."),
+        ("Automatic reminders", "Booking confirmations and appointment reminders by email, with optional text reminders through your own FireText account."),
+        ("Staff diaries", "Each member of staff has their own diary, sees only what their role allows, and can request time off from their phone."),
+        ("Secure sign-in", "Two-step sign-in for every business account, or a passkey with your fingerprint, face or PIN."),
+    ]
+    items = "".join(f"<li><h3>{t}</h3><p>{x}</p></li>" for t, x in feats)
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <p class="lead">Diarynex makes your diary bookable online. Built for UK sole traders and small teams: salons, clinics and service professionals.</p>
+      <p>Customers book appointments 24/7 and manage their own bookings. You manage bookings, staff, payments and customers in one place, from your phone or your computer.</p>
+    </div>
+  </div>
+</section>
+<section class="section tight" aria-labelledby="features">
+  <div class="wrap">
+    <h2 class="big" id="features">Features</h2>
+    <ul class="features">{items}</ul>
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap">
+    <div class="panel">
+      <h2>Ready to get started?</h2>
+      <p>Diarynex is a trading name of Solutionised Ltd. Hosted on Microsoft Azure in the UK and protected by Cloudflare.</p>
+      <p><a class="btn" href="https://www.diarynex.com">Visit diarynex.com</a></p>
+    </div>
+  </div>
+</section>
+"""
+    page("diarynex/", "Diarynex | Online booking for UK sole traders and small teams | Solutionised",
+         "Diarynex makes your diary bookable online: 24/7 bookings, no commission on payments, automatic reminders and staff diaries. Built for salons, clinics and service professionals.",
+         body, hero=("Diarynex", "Your diary, bookable online"), small=True)
+
+def security():
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <div class="prose">
+      <p class="lead">Solutionised builds security into everything we make, and only says what we can show to be true.</p>
+    </div>
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap">
+    {trust_list()}
+  </div>
+</section>
+<section class="section tight">
+  <div class="wrap prose">
+    <h2>Certification and registration</h2>
+    <ul>
+      <li><strong>Cyber Essentials:</strong> {COMPANY['name']} holds Cyber Essentials (the self-assessed level, not Cyber Essentials Plus), certificate {COMPANY['ce_cert']}. It is renewed every year.</li>
+      <li><strong>Information Commissioner's Office:</strong> registration {COMPANY['ico']}. You can check it on the ICO's public register.</li>
+    </ul>
+    <h2>Where your data is kept</h2>
+    <p>aylanex and Diarynex store customer data on Microsoft Azure in the UK South region. Our websites are protected by Cloudflare.</p>
+    <h2>Product security pages</h2>
+    <ul>
+      <li><a href="https://app.diarynex.com/security">Diarynex security</a></li>
+      <li><a href="https://www.aylanex.com">aylanex</a> (ask us for our security and compliance pack)</li>
+    </ul>
+    <h2>Reporting a security issue</h2>
+    <p>If you think you have found a security problem in any Solutionised website or product, please email <a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a> with "Security" in the subject. Our <a href="../.well-known/security.txt">security.txt</a> has the details.</p>
+  </div>
+</section>
+"""
+    page("security/", "Trust and security | Solutionised",
+         "Cyber Essentials certified, registered with the ICO, UK hosting on Microsoft Azure and protected by Cloudflare: how Solutionised keeps your data safe.",
+         body, hero=("Trust & security", "How we keep your data safe"), small=True)
+
+def about():
+    body = f"""
+<section class="section">
+  <div class="wrap prose">
+    <p class="lead">Solutionised Ltd is a software company registered in Scotland and based in Aberdeenshire.</p>
+    <p>We build software products that solve everyday operational problems, and we run them ourselves: development, hosting, security and support all sit with one UK team.</p>
+    <h2>What we make</h2>
+    <ul>
+      <li><a href="{L('aylanex/', 1)}">aylanex</a>: safety, compliance and operations software for organisations.</li>
+      <li><a href="{L('diarynex/', 1)}">Diarynex</a>: online booking for UK sole traders and small teams.</li>
+    </ul>
+    <h2>How we work</h2>
+    <ul>
+      <li><strong>Close to our customers.</strong> As a small team we know our customers and build what they need.</li>
+      <li><strong>Secure by default.</strong> UK hosting, Cloudflare protection, secure sign-in and Cyber Essentials certification.</li>
+      <li><strong>Honest.</strong> We only claim what we can show, and we explain things in plain English.</li>
+    </ul>
+    <h2>Company details</h2>
+    <p>{COMPANY['name']}, registered in Scotland, company number {COMPANY['number']}. Registered office: {COMPANY['office']}. ICO registration {COMPANY['ico']}.</p>
+  </div>
+</section>
+"""
+    page("about/", "About Solutionised | Scottish software company",
+         "Solutionised Ltd is a software company registered in Scotland and based in Aberdeenshire, building aylanex and Diarynex.",
+         body, hero=("About Solutionised", "Software solved, from Aberdeenshire"), small=True)
+
+def contact():
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <div class="contact-box">
+      <p class="lead">We'd be glad to hear from you, whether it's about aylanex, Diarynex or a project of your own.</p>
+      <dl>
+        <dt>Email</dt>
+        <dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
+        <dt>Registered office</dt>
+        <dd>{COMPANY['name']}<br>{COMPANY['office'].replace(', ', '<br>')}</dd>
+        <dt>Product sites</dt>
+        <dd><a href="https://www.aylanex.com">aylanex.com</a> · <a href="https://www.diarynex.com">diarynex.com</a></dd>
+      </dl>
+      <p class="note">Already a Diarynex or aylanex customer? Use the help and contact options inside the product for the fastest answer.</p>
+    </div>
+  </div>
+</section>
+"""
+    page("contact/", "Contact Solutionised",
+         "Contact Solutionised Ltd about aylanex, Diarynex or a software project.",
+         body, hero=("Contact Us", None), small=True)
+
+def legal(path, title, h1, paras):
+    body = f'<section class="section"><div class="wrap prose">{paras}</div></section>'
+    page(path, f"{title} | Solutionised", f"{title} for the Solutionised website.", body, hero=(h1, None), small=True)
+
+def legal_pages():
+    e = COMPANY["email"]
+    legal("privacy/", "Privacy notice", "Privacy notice", f"""
+<p class="note">Draft for review, December 2026. This notice covers the solutionised.com website only. aylanex and Diarynex have their own privacy notices.</p>
+<h2>Who we are</h2>
+<p>{COMPANY['name']} ("we") is the data controller for this website. Company number {COMPANY['number']}, registered office {COMPANY['office']}. ICO registration {COMPANY['ico']}. Contact: <a href="mailto:{e}">{e}</a>.</p>
+<h2>What we collect</h2>
+<ul>
+<li><strong>When you email us:</strong> your name, email address and anything you include in your message. We use it to reply, and keep it for up to two years unless you become a customer.</li>
+<li><strong>When you visit:</strong> our hosting and security providers (Microsoft Azure and Cloudflare) process technical information such as your IP address and browser type, to deliver the site and protect it from attacks. We see only anonymous visit totals.</li>
+</ul>
+<p>This website sets no cookies and uses no advertising or tracking.</p>
+<h2>Our lawful basis</h2>
+<p>Legitimate interests: replying to enquiries, and keeping the website secure.</p>
+<h2>Who we share it with</h2>
+<p>Only our service providers (Microsoft and Cloudflare, and our email provider), under contracts that protect your data. We never sell personal data.</p>
+<h2>Your rights</h2>
+<p>You can ask for a copy of your data, or ask us to correct or delete it, or object to how we use it. Email <a href="mailto:{e}">{e}</a>. You can also complain to the Information Commissioner's Office at ico.org.uk.</p>
+""")
+    legal("cookies/", "Cookies", "Cookies", """
+<p class="lead">This website sets no cookies.</p>
+<p>We don't use advertising, tracking or analytics cookies, so there is nothing to accept or decline. Cloudflare, which protects the site, may set a strictly necessary security cookie if it needs to check that a visitor is not a harmful bot.</p>
+<p>aylanex and Diarynex have their own cookie statements, available in each product.</p>
+""")
+    legal("terms/", "Website terms", "Website terms", f"""
+<p class="note">Draft for review, December 2026.</p>
+<p>This website is run by {COMPANY['name']}, registered in Scotland, company number {COMPANY['number']}.</p>
+<ul>
+<li>The information here is general. Each product's own terms apply when you use aylanex or Diarynex.</li>
+<li>We try to keep this site accurate and available but cannot promise it will always be.</li>
+<li>The content, names and logos on this site belong to {COMPANY['name']}. Please don't copy them without permission.</li>
+<li>Links to other sites are for convenience. We are not responsible for their content.</li>
+<li>These terms are governed by the law of Scotland.</li>
+</ul>
+""")
+    legal("accessibility/", "Accessibility", "Accessibility", f"""
+<p>We want everyone to be able to use this website. It is built to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA: it works with a keyboard and screen readers, text can be enlarged, and colours have strong contrast.</p>
+<p>If anything is hard to use, please tell us at <a href="mailto:{e}">{e}</a> and we will fix it or get you the information another way.</p>
+""")
+
+def notfound():
+    body = f"""
+<section class="section"><div class="wrap prose center">
+<p class="lead">Sorry, that page isn't here. Some pages moved when we updated the site.</p>
+<p><a class="btn navy" href="/">Go to the home page</a></p>
+<p><a href="/aylanex/">aylanex</a> · <a href="/diarynex/">Diarynex</a> · <a href="/contact/">Contact</a></p>
+</div></section>"""
+    page("404", "Page not found | Solutionised", "This page could not be found.", body, hero=("Page not found", None), small=True)
+
+# ---------- config and extras ----------
+REDIRECTS = [
+    ("/Home*", "/"),
+    ("/PRISMA-Security-Compliance*", "/security/"),
+    ("/PRISMA*", "/aylanex/"),
+    ("/Incident-Management-System*", "/aylanex/"),
+    ("/ScheduleBookerPro*", "/diarynex/"),
+    ("/Find-Your-Solution*", "/"),
+    ("/Contact-Us*", "/contact/"),
+    ("/AEROS*", "/"), ("/DocuFirm*", "/"), ("/MediTrackPro*", "/"),
+    ("/TravelCompanionPro*", "/"), ("/PhotoSharePro*", "/"),
+    ("/index.php", "/"),
+]
+
+def config():
+    csp = ("default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; "
+           "script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; "
+           "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests")
+    cfg = {
+        "routes": [{"route": src, "redirect": dst, "statusCode": 301} for src, dst in REDIRECTS] + [
+            {"route": "/assets/fonts/*", "headers": {"Cache-Control": "public, max-age=31536000, immutable"}},
+            {"route": "/assets/*", "headers": {"Cache-Control": "public, max-age=86400"}},
+        ],
+        "responseOverrides": {"404": {"rewrite": "/404.html", "statusCode": 404}},
+        "globalHeaders": {
+            "Content-Security-Policy": csp,
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+            "Cross-Origin-Opener-Policy": "same-origin",
+        },
+        "mimeTypes": {".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2"},
+    }
+    (OUT / "staticwebapp.config.json").write_text(json.dumps(cfg, indent=2) + "\n")
+    pages = ["", "aylanex/", "diarynex/", "security/", "about/", "contact/", "privacy/", "cookies/", "terms/", "accessibility/"]
+    today = "2026-12-20"
+    urls = "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>\n" for p in pages)
+    (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    wk = OUT / ".well-known"; wk.mkdir(exist_ok=True)
+    (wk / "security.txt").write_text(
+        f"Contact: mailto:{COMPANY['email']}\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: en\n"
+        f"Canonical: {SITE}/.well-known/security.txt\nPolicy: {SITE}/security/\n")
+    (OUT / "assets" / "favicon.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1b2a5c"/>'
+        '<text x="16" y="23" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">S</text></svg>\n')
+
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    if PREVIEW:
+        import shutil
+        src = ROOT / "assets"
+        if (OUT / "assets").exists():
+            shutil.rmtree(OUT / "assets")
+        shutil.copytree(src, OUT / "assets")
+    home(); aylanex(); diarynex(); security(); about(); contact(); legal_pages(); notfound(); config()
+    print("built", OUT)

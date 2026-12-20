@@ -1,0 +1,100 @@
+{
+  "routes": [
+    {
+      "route": "/Home*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/PRISMA-Security-Compliance*",
+      "redirect": "/security/",
+      "statusCode": 301
+    },
+    {
+      "route": "/PRISMA*",
+      "redirect": "/aylanex/",
+      "statusCode": 301
+    },
+    {
+      "route": "/Incident-Management-System*",
+      "redirect": "/aylanex/",
+      "statusCode": 301
+    },
+    {
+      "route": "/ScheduleBookerPro*",
+      "redirect": "/diarynex/",
+      "statusCode": 301
+    },
+    {
+      "route": "/Find-Your-Solution*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/Contact-Us*",
+      "redirect": "/contact/",
+      "statusCode": 301
+    },
+    {
+      "route": "/AEROS*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/DocuFirm*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/MediTrackPro*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/TravelCompanionPro*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/PhotoSharePro*",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/index.php",
+      "redirect": "/",
+      "statusCode": 301
+    },
+    {
+      "route": "/assets/fonts/*",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "route": "/assets/*",
+      "headers": {
+        "Cache-Control": "public, max-age=86400"
+      }
+    }
+  ],
+  "responseOverrides": {
+    "404": {
+      "rewrite": "/404.html",
+      "statusCode": 404
+    }
+  },
+  "globalHeaders": {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin"
+  },
+  "mimeTypes": {
+    ".txt": "text/plain; charset=utf-8",
+    ".woff2": "font/woff2"
+  }
+}
