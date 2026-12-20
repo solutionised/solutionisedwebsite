@@ -43,3 +43,4 @@ No cookies, no tracking, no third-party scripts. Fonts (Montserrat, Inter, SIL O
 ## To do: Aylanex videos (noted 20 Dec 2026)
 - Replace the demo-preview videos in `assets/media/aylanex/` with real recordings from the Carriages selling demo (demo.aylanex.com) once the Carriages login is approved and the Lane T and Monday releases are in. Keep the same file names (`{module}-{my|editor|admin}.mp4` and `.jpg`) so the pages pick them up.
 - In the new videos, write the name as **Aylanex** with a capital A (the current previews show "aylanex" in lower case). Web addresses stay lower case.
+- About page: when Diarynex is in production on www.diarynex.com, change the heading "Flagship products we're proud to showcase" to "Live products we're proud to showcase" if wanted (owner, 20 Dec 2026).
