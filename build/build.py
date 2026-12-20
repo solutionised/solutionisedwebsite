@@ -277,7 +277,7 @@ def aylanex():
                 name = f"{m['slug']}-{key}"
                 poster = f"../assets/media/aylanex/{name}.jpg" if (AY_MEDIA / f"{name}.jpg").exists() else ""
                 btn_text = "Early preview" if soon else "View video"
-                vt = f"{html.escape(m['name'])}: {label}" + (" (early preview)" if soon else "")
+                vt = f"{html.escape(m['name'])}: {label}" + (" (early preview)" if soon else " (demo preview)")
                 cells += (f'<td data-l="{label}"><button type="button" class="cell-watch vbtn{" cell-preview" if soon else ""}" data-src="../assets/media/aylanex/{name}.mp4" '
                           f'data-poster="{poster}" data-title="{vt}"><span aria-hidden="true">&#9654;</span> {btn_text}'
                           f'<span class="sr"> – {html.escape(m["name"])}, {label}</span></button></td>')
@@ -306,7 +306,7 @@ def aylanex():
 <section class="section tight" aria-labelledby="grid">
   <div class="wrap">
     <h2 class="big" id="grid">See each module at every level</h2>
-    <p class="center note">Choose a module for its demonstration page, or View video to watch a level here.</p>
+    <p class="center note">Choose a module for its demonstration page, or View video to watch a level here. These are demo previews for now; recordings of the real screens will follow.</p>
     <div class="grid-wrap">
       <table class="module-grid">
         <thead><tr><th scope="col">Module</th>{''.join(f'<th scope="col">{label}</th>' for _, label in LEVELS)}</tr></thead>
@@ -357,7 +357,7 @@ def module_page(m):
   <div class="wrap">
     <h2 class="big" id="levels">What each person sees</h2>
     <ul class="levels">{levels}</ul>
-    <p class="note center mt">Screens show fictional demonstration data. Captions are part of each video.</p>
+    <p class="note center mt">Demo previews for now: illustrative screens based on the real pages, with recordings of the real screens to follow. Captions are part of each video.</p>
   </div>
 </section>
 {two_columns("What it does", "As standard", m["standard"], "Options you can set", m["options"], right_sub="Set up by your administrators to fit how you work.")}
