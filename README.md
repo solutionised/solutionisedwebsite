@@ -39,3 +39,7 @@ No cookies, no tracking, no third-party scripts. Fonts (Montserrat, Inter, SIL O
 - Azure Static Web App: **rg-solutionised-website** (resource group rg-solutionised-website, East US 2, Free plan). Default address: purple-wave-082a4be0f.8.azurestaticapps.net.
 - Cloudflare DNS: `www` CNAME → purple-wave-082a4be0f.8.azurestaticapps.net (Proxied); `solutionised.com` A (Proxied, only used for the redirect). SSL/TLS **Full (strict)**, Always Use HTTPS on. Email records (Microsoft 365) stay **DNS only**.
 - **Certificate check, May 2027:** the Azure certificate for www.solutionised.com expires **21 June 2027** and should renew itself. In May 2027 check Azure → rg-solutionised-website → Custom domains: the expiry date should have moved on. If it hasn't, set the Cloudflare `www` record to DNS only (grey cloud) for a day so Azure can renew, then turn the proxy back on.
+
+## To do: Aylanex videos (noted 20 Dec 2026)
+- Replace the demo-preview videos in `assets/media/aylanex/` with real recordings from the Carriages selling demo (demo.aylanex.com) once the Carriages login is approved and the Lane T and Monday releases are in. Keep the same file names (`{module}-{my|editor|admin}.mp4` and `.jpg`) so the pages pick them up.
+- In the new videos, write the name as **Aylanex** with a capital A (the current previews show "aylanex" in lower case). Web addresses stay lower case.
