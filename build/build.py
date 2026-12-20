@@ -439,7 +439,52 @@ DIARYNEX_SLIDES = [
      "points": ["Set up your services and hours", "Share your booking link", "Start taking bookings"]},
 ]
 
+DX_INCLUDED = [
+    "24/7 online booking on your own business page",
+    "No commission: card payments go straight into your own Stripe account",
+    "No double bookings: availability updates in real time, for each person",
+    "Booking confirmations, reminders and cancellation emails",
+    "Customers add their booking to Google, Apple or Outlook calendars",
+    "Customers change or cancel within your rules, with no sign-up needed",
+    "A diary for each person, with roles and time-off requests",
+    "Free reception logins for front-of-house staff",
+    "Your own booking link and QR code",
+    "Unlimited bookings on every plan",
+    "Works on phone, tablet or computer, and adds to your home screen",
+    "Two-step sign-in or passkeys, and hosting in the UK",
+]
+DX_OPTIONS = [
+    ("Buffer times", "Keep time free before an appointment to set up, after it to tidy up or travel, or both. Set them on each service, and choose whether each buffer may start before opening, run past closing or run into a break."),
+    ("No-gaps booking", "On the days you choose, once the first booking is in, customers are only offered times right before or right after bookings already made, so you don't end up with short gaps nobody can book. The first appointment of the day can be any free time, your opening time or a set time."),
+    ("Text reminders", "Connect your own FireText account to send text reminders as well as the included emails. Diarynex takes no commission from FireText."),
+    ("Deposits and payments", "Take a fixed or percentage deposit, the full price or nothing up front. Customers who pay a deposit are shown when the rest is due."),
+    ("Cancellation rules", "Set your own cut-off time and refund rules."),
+    ("Booking requests", "For services that need a chat first, customers suggest up to three times and you accept or decline."),
+]
+
+def dx_columns():
+    inc = "".join(f"<li>{html.escape(x)}</li>" for x in DX_INCLUDED)
+    opt = "".join(f"<li><strong>{html.escape(t)}</strong><span>{html.escape(d)}</span></li>" for t, d in DX_OPTIONS)
+    return f"""
+<section class="section tight" aria-labelledby="whats-in">
+  <div class="wrap">
+    <h2 class="big" id="whats-in">What you get</h2>
+    <div class="two-col">
+      <div class="col-card">
+        <h3>Included as standard</h3>
+        <ul class="ticks">{inc}</ul>
+      </div>
+      <div class="col-card">
+        <h3>Built-in options</h3>
+        <p class="col-sub">Switch them on when your business needs them.</p>
+        <ul class="options">{opt}</ul>
+      </div>
+    </div>
+  </div>
+</section>"""
+
 def diarynex():
+    DX_COLUMNS = dx_columns()
     d = 1
     feats = [
         ("24/7 online booking", "Customers find you, choose a service and book at any time, from any device."),
@@ -464,13 +509,8 @@ def diarynex():
     ("Customers and your booking link", "Who books with you, and how they find you · 17 seconds", "../assets/media/diarynex/diarynex-customers.mp4", "../assets/media/diarynex/poster-customers.jpg"),
     ("Setting up", "Opening hours, services and staff · 22 seconds", "../assets/media/diarynex/diarynex-setup.mp4", "../assets/media/diarynex/poster-setup.jpg"),
 ])}
-{deck_block("Diarynex slides", DIARYNEX_SLIDES, "../assets/media/diarynex/")}
-<section class="section tight" aria-labelledby="features">
-  <div class="wrap">
-    <h2 class="big" id="features">Features</h2>
-    <ul class="features">{items}</ul>
-  </div>
-</section>
+{DX_COLUMNS}
+
 <section class="section tight">
   <div class="wrap">
     <div class="panel">
@@ -483,7 +523,7 @@ def diarynex():
 """
     page("diarynex/", "Diarynex | Online booking for UK sole traders and small teams | Solutionised",
          "Diarynex makes your diary bookable online: 24/7 bookings, no commission on payments, automatic reminders and staff diaries. Built for salons, clinics and service professionals.",
-         body, hero=("Diarynex", "Your diary, bookable online"), small=True, slides=True)
+         body, hero=("Diarynex", "Your diary, bookable online"), small=True)
 
 def security():
     body = f"""
