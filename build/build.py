@@ -72,11 +72,11 @@ TRUST = [
     ("lock", "Card payments by Stripe", "For Diarynex: PCI DSS Level 1, and card details never reach Diarynex"),
 ]
 
-def trust_list():
+def trust_list(short=False):
     items = "".join(
-        f'<li>{icon(i)}<span><strong>{html.escape(t)}</strong><span>{html.escape(d)}</span></span></li>'
+        f'<li>{icon(i)}<span><strong>{html.escape(t)}</strong>' + ("" if short else f'<span>{html.escape(d)}</span>') + '</span></li>'
         for i, t, d in TRUST)
-    return f'<ul class="trust">{items}</ul>'
+    return f'<ul class="trust{" titles-only" if short else ""}">{items}</ul>'
 
 # ---------- page shell ----------
 NAV = [("", "Home"), ("aylanex/", "Aylanex"), ("diarynex/", "Diarynex"), ("security/", "Trust & security"), ("about/", "About"), ("contact/", "Contact")]
@@ -237,7 +237,7 @@ def home():
 <section class="section tight" aria-labelledby="trust">
   <div class="wrap">
     <h2 class="big" id="trust">Security you can rely on</h2>
-    {trust_list()}
+    {trust_list(short=True)}
   </div>
 </section>
 """

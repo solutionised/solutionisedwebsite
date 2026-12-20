@@ -99,6 +99,7 @@ main { background: var(--grey); }
 .trust li { background: var(--white); border: 1px solid #ddd; border-radius: var(--radius); padding: 16px; display: flex; gap: 12px; }
 .trust svg { flex-shrink: 0; width: 24px; height: 24px; color: var(--navy); }
 .trust strong { display: block; font-family: var(--head); }
+.trust.titles-only li { align-items: center; padding: 14px 16px; }
 .trust span span { display: block; color: var(--ink-2); font-size: .92rem; overflow-wrap: anywhere; }
 
 /* Feature lists on product pages */
