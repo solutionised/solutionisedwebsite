@@ -32,3 +32,10 @@ No cookies, no tracking, no third-party scripts. Fonts (Montserrat, Inter, SIL O
 - `.well-known/security.txt`: security contact (expires 1 Dec 2027; renew before then)
 - `robots.txt`, `sitemap.xml`
 - `build/build.py`: generates every page. Edit content there and run `python3 build/build.py`. `--preview` makes a copy whose links work when opened from disk.
+
+## Live set-up and checks (20 Dec 2026)
+
+- Live at https://www.solutionised.com. `solutionised.com` redirects to www (Cloudflare redirect rule "Root to www", 301).
+- Azure Static Web App: **rg-solutionised-website** (resource group rg-solutionised-website, East US 2, Free plan). Default address: purple-wave-082a4be0f.8.azurestaticapps.net.
+- Cloudflare DNS: `www` CNAME → purple-wave-082a4be0f.8.azurestaticapps.net (Proxied); `solutionised.com` A (Proxied, only used for the redirect). SSL/TLS **Full (strict)**, Always Use HTTPS on. Email records (Microsoft 365) stay **DNS only**.
+- **Certificate check, May 2027:** the Azure certificate for www.solutionised.com expires **21 June 2027** and should renew itself. In May 2027 check Azure → rg-solutionised-website → Custom domains: the expiry date should have moved on. If it hasn't, set the Cloudflare `www` record to DNS only (grey cloud) for a day so Azure can renew, then turn the proxy back on.
