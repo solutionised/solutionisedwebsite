@@ -67,6 +67,8 @@ def link(prefix, path):
 def page(path, title, description, body, hero=None, small=False):
     depth = path.count("/")
     prefix = "../" * depth
+    if path == "404":  # served at any depth, so it uses links from the site root
+        prefix = "/"
     canonical = SITE + "/" + path
     nav = "".join(
         f'<li><a href="{link(prefix, p)}"{" aria-current=\"page\"" if p == path else ""}>{html.escape(n)}</a></li>'
