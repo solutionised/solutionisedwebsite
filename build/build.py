@@ -57,7 +57,7 @@ def trust_list():
 
 # ---------- page shell ----------
 NAV = [("", "Home"), ("aylanex/", "aylanex"), ("diarynex/", "Diarynex"), ("security/", "Trust & security"), ("about/", "About"), ("contact/", "Contact")]
-FOOT = [("privacy/", "Privacy"), ("cookies/", "Cookies"), ("terms/", "Website terms"), ("accessibility/", "Accessibility"), ("contact/", "Contact")]
+FOOT = [("privacy/", "Privacy"), ("cookies/", "Cookies"), ("terms/", "Website terms"), ("accessibility/", "Accessibility"), ("company/", "Company information"), ("contact/", "Contact")]
 
 def link(prefix, path):
     if PREVIEW:
@@ -112,21 +112,11 @@ def page(path, title, description, body, hero=None, small=False):
 <main id="main">
 {body}
 </main>
-<section class="cta" aria-label="Get in touch">
+<footer class="cta">
   <a class="btn" href="{link(prefix, 'contact/')}">Get in Touch</a>
   <p>Talk to Solutionised about aylanex, Diarynex or a project of your own.</p>
-  <p>{COMPANY['name']} · Company No. {COMPANY['number']} · ICO Reg. {COMPANY['ico']}</p>
-</section>
-<footer class="site-footer">
-  <div class="wrap">
-    <nav aria-label="Footer"><ul class="foot-links">{foot}</ul></nav>
-    <img class="foot-logo" src="{prefix}assets/logo-blue.png" alt="Solutionised Ltd" width="195" height="60">
-    <div class="company">
-      <p><strong>{COMPANY['name']}</strong>, registered in Scotland, company number {COMPANY['number']}.</p>
-      <p>Registered office: {COMPANY['office']}.</p>
-      <p>aylanex and Diarynex are products of {COMPANY['name']}. © {YEAR} {COMPANY['name']}.</p>
-    </div>
-  </div>
+  <nav aria-label="Footer"><ul class="foot-links">{foot}</ul></nav>
+  <p class="small">© {YEAR} {COMPANY['name']} · Company No. {COMPANY['number']} · ICO Reg. {COMPANY['ico']}</p>
 </footer>
 </body>
 </html>
@@ -448,8 +438,7 @@ def about():
       <li><strong>Secure by default.</strong> UK hosting, Cloudflare protection, secure sign-in and Cyber Essentials certification.</li>
       <li><strong>Honest.</strong> We only claim what we can show, and we explain things in plain English.</li>
     </ul>
-    <h2>Company details</h2>
-    <p>{COMPANY['name']}, registered in Scotland, company number {COMPANY['number']}. Registered office: {COMPANY['office']}. ICO registration {COMPANY['ico']}.</p>
+    <p>Our registration and company details are on the <a href="{L('company/', 1)}">Company information</a> page.</p>
   </div>
 </section>
 """
@@ -466,8 +455,8 @@ def contact():
       <dl>
         <dt>Email</dt>
         <dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
-        <dt>Registered office</dt>
-        <dd>{COMPANY['name']}<br>{COMPANY['office'].replace(', ', '<br>')}</dd>
+        <dt>Company details</dt>
+        <dd><a href="{L('company/', 1)}">Company information</a></dd>
         <dt>Product sites</dt>
         <dd><a href="https://www.aylanex.com">aylanex.com</a> · <a href="https://www.diarynex.com">diarynex.com</a></dd>
       </dl>
@@ -524,6 +513,29 @@ def legal_pages():
 <p>If anything is hard to use, please tell us at <a href="mailto:{e}">{e}</a> and we will fix it or get you the information another way.</p>
 """)
 
+def company():
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <div class="contact-box">
+      <dl>
+        <dt>Company name</dt><dd>{COMPANY['name']}</dd>
+        <dt>Registered in</dt><dd>Scotland</dd>
+        <dt>Company number</dt><dd><a href="https://find-and-update.company-information.service.gov.uk/company/{COMPANY['number']}">{COMPANY['number']}</a></dd>
+        <dt>Registered office</dt><dd>{COMPANY['office'].replace(', ', '<br>')}</dd>
+        <dt>Data protection</dt><dd>Registered with the Information Commissioner's Office, {COMPANY['ico']}</dd>
+        <dt>Cyber Essentials</dt><dd>Certificate {COMPANY['ce_cert']}</dd>
+        <dt>Products</dt><dd>aylanex and Diarynex are products of {COMPANY['name']}. Diarynex is a trading name of {COMPANY['name']}.</dd>
+        <dt>Email</dt><dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+"""
+    page("company/", "Company information | Solutionised",
+         "Solutionised Ltd company information: registered in Scotland, company number, registered office and registrations.",
+         body, hero=("Company information", None), small=True)
+
 def notfound():
     body = f"""
 <section class="section"><div class="wrap prose center">
@@ -569,7 +581,7 @@ def config():
         "mimeTypes": {".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2"},
     }
     (OUT / "staticwebapp.config.json").write_text(json.dumps(cfg, indent=2) + "\n")
-    pages = ["", "aylanex/", "diarynex/", "security/", "about/", "contact/", "privacy/", "cookies/", "terms/", "accessibility/"]
+    pages = ["", "aylanex/", "diarynex/", "security/", "about/", "contact/", "company/", "privacy/", "cookies/", "terms/", "accessibility/"]
     today = "2026-12-20"
     urls = "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>\n" for p in pages)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
@@ -587,5 +599,5 @@ if __name__ == "__main__":
         if (OUT / "assets").exists():
             shutil.rmtree(OUT / "assets")
         shutil.copytree(src, OUT / "assets")
-    home(); aylanex(); diarynex(); security(); about(); contact(); legal_pages(); notfound(); config()
+    home(); aylanex(); diarynex(); security(); about(); contact(); company(); legal_pages(); notfound(); config()
     print("built", OUT)

@@ -155,3 +155,9 @@ h2.group { font-size: clamp(1.4rem, 2.4vw, 1.8rem); text-align: center; margin-b
 @media (min-width: 900px) { .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .foot-logo { height: 60px; width: auto; display: block; }
+
+/* Footer links in the black band (owner, 20 Dec) */
+.cta nav { margin: 6px 0 4px; }
+.cta .foot-links { justify-content: center; gap: 0 22px; }
+.cta .foot-links a { color: #fff; }
+.cta .small { font-size: .85rem; color: #bdbdbd; margin-top: 4px; }
