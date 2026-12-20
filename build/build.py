@@ -3,12 +3,16 @@
 python3 build.py            -> site for Azure Static Web Apps (links like aylanex/)
 python3 build.py --preview  -> same pages, links end in index.html (for previewing anywhere)
 """
-import json, sys, datetime, pathlib, html
+import json, sys, datetime, pathlib, html, hashlib
 
 PREVIEW = "--preview" in sys.argv
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site-preview" if PREVIEW else ROOT
 YEAR = 2026
+_ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
+def _ver(name):  # short content hash, so browsers and Cloudflare fetch a changed file at once
+    return hashlib.sha1((_ASSETS / name).read_bytes()).hexdigest()[:8]
+CSS_V, JS_V = _ver("styles.css"), _ver("slides.js")
 SITE = "https://www.solutionised.com"
 
 COMPANY = {
@@ -98,8 +102,8 @@ def page(path, title, description, body, hero=None, small=False, slides=False):
 <meta name="theme-color" content="#1b2a5c">
 <link rel="icon" href="{prefix}assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}assets/styles.css">{f'''
-<script src="{prefix}assets/slides.js" defer></script>''' if slides else ""}
+<link rel="stylesheet" href="{prefix}assets/styles.css?v={CSS_V}">{f'''
+<script src="{prefix}assets/slides.js?v={JS_V}" defer></script>''' if slides else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
