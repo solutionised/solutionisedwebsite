@@ -13,7 +13,7 @@ YEAR = 2026
 _ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
 def _ver(name):  # short content hash, so browsers and Cloudflare fetch a changed file at once
     return hashlib.sha1((_ASSETS / name).read_bytes()).hexdigest()[:8]
-CSS_V, JS_V = _ver("styles.css"), _ver("slides.js")
+CSS_V, JS_V, PLAYER_V = _ver("styles.css"), _ver("slides.js"), _ver("player.js")
 SITE = "https://www.solutionised.com"
 
 COMPANY = {
@@ -69,7 +69,7 @@ def link(prefix, path):
         return prefix + (path + "index.html")
     return prefix + path if path else (prefix or "./")
 
-def page(path, title, description, body, hero=None, small=False, slides=False):
+def page(path, title, description, body, hero=None, small=False, slides=False, player=False):
     depth = path.count("/")
     prefix = "../" * depth
     if path == "404":  # served at any depth, so it uses links from the site root
@@ -104,7 +104,8 @@ def page(path, title, description, body, hero=None, small=False, slides=False):
 <link rel="icon" href="{prefix}assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/styles.css?v={CSS_V}">{f'''
-<script src="{prefix}assets/slides.js?v={JS_V}" defer></script>''' if slides else ""}
+<script src="{prefix}assets/slides.js?v={JS_V}" defer></script>''' if slides else ""}{f'''
+<script src="{prefix}assets/player.js?v={PLAYER_V}" defer></script>''' if player else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -266,15 +267,25 @@ def two_columns(heading, left_title, left_items, right_title, right_items, right
 def aylanex():
     d = 1
     rows = ""
-    for m in MODULES:
+    grid_mods = sorted(MODULES + [dict(SKILL_LOG, soon=True)], key=lambda x: x["name"].lower())
+    for m in grid_mods:
+        soon = m.get("soon")
         cells = ""
         for key, label in LEVELS:
             href = L(f"aylanex/{m['slug']}/", d - 0).replace("../aylanex/", "") if False else f"{m['slug']}/" + ("index.html" if PREVIEW else "") + f"#{key}"
-            state = "Watch" if ay_has_video(m["slug"], key) else "Coming soon"
-            cls = "cell-watch" if state == "Watch" else "cell-soon"
-            cells += f'<td data-l="{label}"><a class="{cls}" href="{href}"><span aria-hidden="true">&#9654;</span> {state}<span class="sr"> – {html.escape(m["name"])}, {label}</span></a></td>'
+            if ay_has_video(m["slug"], key):
+                name = f"{m['slug']}-{key}"
+                poster = f"../assets/media/aylanex/{name}.jpg" if (AY_MEDIA / f"{name}.jpg").exists() else ""
+                btn_text = "Early preview" if soon else "View video"
+                vt = f"{html.escape(m['name'])}: {label}" + (" (early preview)" if soon else "")
+                cells += (f'<td data-l="{label}"><button type="button" class="cell-watch vbtn{" cell-preview" if soon else ""}" data-src="../assets/media/aylanex/{name}.mp4" '
+                          f'data-poster="{poster}" data-title="{vt}"><span aria-hidden="true">&#9654;</span> {btn_text}'
+                          f'<span class="sr"> – {html.escape(m["name"])}, {label}</span></button></td>')
+            else:
+                cells += f'<td data-l="{label}"><a class="cell-soon" href="{href}"><span aria-hidden="true">&#9654;</span> Coming soon<span class="sr"> – {html.escape(m["name"])}, {label}</span></a></td>'
         mod_href = f"{m['slug']}/" + ("index.html" if PREVIEW else "")
-        rows += (f'<tr><th scope="row"><a href="{mod_href}">{html.escape(m["name"])}</a>'
+        tag = ' <em class="soon-tag">Coming soon</em>' if soon else ""
+        rows += (f'<tr{" class=row-soon" if soon else ""}><th scope="row"><a href="{mod_href}">{html.escape(m["name"])}</a>{tag}'
                  f'<span>{html.escape(m["tagline"])}</span></th>{cells}</tr>')
     sl_href = "skill-log/" + ("index.html" if PREVIEW else "")
     body = f"""
@@ -295,14 +306,13 @@ def aylanex():
 <section class="section tight" aria-labelledby="grid">
   <div class="wrap">
     <h2 class="big" id="grid">See each module at every level</h2>
-    <p class="center note">Choose a module for its demonstration page, or a level to go straight to its video.</p>
+    <p class="center note">Choose a module for its demonstration page, or View video to watch a level here.</p>
     <div class="grid-wrap">
       <table class="module-grid">
         <thead><tr><th scope="col">Module</th>{''.join(f'<th scope="col">{label}</th>' for _, label in LEVELS)}</tr></thead>
         <tbody>{rows}</tbody>
       </table>
     </div>
-    <div class="coming mt"><h2 id="coming">Coming soon: Skill Log</h2><p>Training management: who must hold what, and whether each person's training is valid, expiring, expired or missing. <a href="{sl_href}">About Skill Log</a></p></div>
   </div>
 </section>
 {two_columns("Included with every module", "Included as standard", PLATFORM_STANDARD, "Options you can set", PLATFORM_OPTIONS, hid="platform")}
@@ -318,7 +328,7 @@ def aylanex():
 """
     page("aylanex/", "aylanex | Safety, compliance and operations software | Solutionised",
          "aylanex modules: Incident Management, Immediate Event Notification, Crisis Management, Business Risks (risk, COSHH and PUWER assessments), Change Management, Compliance Monitoring, DocuLibrary, Equipment Management and Carbon Measurement. UK hosted.",
-         body, hero=("aylanex", "Safety, compliance and operations software"), small=True)
+         body, hero=("aylanex", "Safety, compliance and operations software"), small=True, player=True)
     for m in MODULES:
         module_page(m)
     skill_log_page()
@@ -335,7 +345,7 @@ def module_page(m):
     back = L("aylanex/", d)
     others = "".join(
         f'<li><a href="{pre}aylanex/{o["slug"]}/{"index.html" if PREVIEW else ""}">{html.escape(o["name"])}</a></li>'
-        for o in MODULES if o["slug"] != m["slug"])
+        for o in sorted(MODULES + [SKILL_LOG], key=lambda x: x["name"].lower()) if o["slug"] != m["slug"])
     body = f"""
 <section class="section">
   <div class="wrap">
@@ -375,6 +385,13 @@ def skill_log_page():
     <p class="crumb"><a href="{L('aylanex/', d)}">aylanex</a> › Coming soon</p>
     <div class="coming"><h2>Coming soon</h2><p>Skill Log is being built and is not available yet. Ask us to tell you when it is ready.</p></div>
     <div class="prose mt"><p class="lead">{html.escape(SKILL_LOG["purpose"])}</p><ul>{pts}</ul></div>
+    <h2 class="group mt" id="preview">Early preview</h2>
+    <p class="center note">Drawn from the screens being built. The finished screens may look different.</p>
+    <ul class="levels">
+      <li class="level" id="my"><p class="level-tag">My page</p><h3>Everyone, for their own training</h3>{ay_video("skill-log", "my", "Skill Log: My page (early preview)", "../../")}</li>
+      <li class="level" id="editor"><p class="level-tag">Editor</p><h3>Department managers</h3>{ay_video("skill-log", "editor", "Skill Log: Editor (early preview)", "../../")}</li>
+      <li class="level" id="admin"><p class="level-tag">Admin</p><h3>Skill Log administrators</h3>{ay_video("skill-log", "admin", "Skill Log: Admin", "../../")}</li>
+    </ul>
     <p class="center mt"><a class="btn navy" href="{L('contact/', d)}">Tell me when it's ready</a></p>
   </div>
 </section>
