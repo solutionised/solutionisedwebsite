@@ -138,8 +138,6 @@ def page(path, title, description, body, hero=None, small=False, slides=False, p
 {body}
 </main>
 <footer class="cta">
-  <a class="btn" href="{link(prefix, 'contact/')}">Get in Touch</a>
-  <p>Talk to Solutionised about Aylanex, Diarynex or a project of your own.</p>
   <nav aria-label="Footer"><ul class="foot-links">{foot}</ul></nav>
   <p class="small">© {YEAR} {COMPANY['name']} · Company No. {COMPANY['number']} · ICO Reg. {COMPANY['ico']}</p>
 </footer>
