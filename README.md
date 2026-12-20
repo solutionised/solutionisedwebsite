@@ -6,7 +6,7 @@ No cookies, no tracking, no third-party scripts. Fonts (Montserrat, Inter, SIL O
 
 ## Before going live: check these
 
-1. **Logo**: `assets/logo.svg` is a placeholder wordmark. Replace it with the new logo, keeping the file name (or change the `<img>` in the header via `build/build.py`).
+1. **Logo**: `assets/logo-white.png` (header, on navy) and `assets/logo-blue.png` (footer) are made from the Solutionised Ltd logo. Icons: `favicon-32.png`, `apple-touch-icon.png`, `icon-512.png`. Share image: `share.png`.
 2. **Hero photo** (optional): the hero uses a navy gradient. To add a photo, put a licensed image at `assets/hero.jpg` and add `.hero { --hero-image: url("hero.jpg"); }` to `assets/styles.css`. Don't reuse the old site-builder stock photo unless you hold the licence.
 3. **aylanex modules** (`aylanex/`): risk assessments, change management, compliance monitoring, access centre, carbon measurement (founding members), reports and printing. Remove anything not live.
 4. **Legal drafts**: privacy notice and website terms are marked "Draft for review". Ask your solicitor to check them, then remove the draft lines.

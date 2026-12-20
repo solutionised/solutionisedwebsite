@@ -39,7 +39,7 @@ p { margin: 0 0 1em; }
 .site-header { padding: 20px 20px 0; }
 .bar { background: var(--navy); color: var(--white); max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 52px; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; color: var(--white); text-decoration: none; min-height: 44px; }
-.brand img { height: 56px; width: auto; display: block; }
+.brand img { height: 64px; width: auto; display: block; }
 .nav { display: flex; flex-wrap: wrap; gap: 4px 30px; list-style: none; margin: 0; padding: 0; }
 .nav a { color: var(--white); text-decoration: none; font-size: 1.05rem; display: inline-flex; align-items: center; min-height: 44px; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--accent); }
@@ -132,7 +132,7 @@ main { background: var(--grey); }
 @media (max-width: 760px) {
   .site-header { padding: 0; }
   .bar { padding: 14px 20px; }
-  .brand img { height: 44px; }
+  .brand img { height: 50px; }
   .nav { gap: 0 20px; width: 100%; }
   .nav a { font-size: 1rem; }
   .hero { margin-top: 0; }
@@ -153,3 +153,5 @@ h2.group { font-size: clamp(1.4rem, 2.4vw, 1.8rem); text-align: center; margin-b
 .module ul { margin: 0; padding-left: 1.1em; font-size: .95rem; }
 .module li { margin-bottom: .3em; }
 @media (min-width: 900px) { .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.foot-logo { height: 60px; width: auto; display: block; }

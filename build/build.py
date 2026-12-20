@@ -96,14 +96,15 @@ def page(path, title, description, body, hero=None, small=False):
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b2a5c">
-<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{prefix}assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="bar">
-    <a class="brand" href="{link(prefix, '')}"><img src="{prefix}assets/logo.svg" alt="Solutionised home" width="210" height="56"></a>
+    <a class="brand" href="{link(prefix, '')}"><img src="{prefix}assets/logo-white.png" alt="Solutionised Ltd home" width="260" height="80"></a>
     <nav aria-label="Main"><ul class="nav">{nav}</ul></nav>
   </div>
 </header>
@@ -119,6 +120,7 @@ def page(path, title, description, body, hero=None, small=False):
 <footer class="site-footer">
   <div class="wrap">
     <nav aria-label="Footer"><ul class="foot-links">{foot}</ul></nav>
+    <img class="foot-logo" src="{prefix}assets/logo-blue.png" alt="Solutionised Ltd" width="195" height="60">
     <div class="company">
       <p><strong>{COMPANY['name']}</strong>, registered in Scotland, company number {COMPANY['number']}.</p>
       <p>Registered office: {COMPANY['office']}.</p>
@@ -576,9 +578,6 @@ def config():
     (wk / "security.txt").write_text(
         f"Contact: mailto:{COMPANY['email']}\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: en\n"
         f"Canonical: {SITE}/.well-known/security.txt\nPolicy: {SITE}/security/\n")
-    (OUT / "assets" / "favicon.svg").write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1b2a5c"/>'
-        '<text x="16" y="23" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">S</text></svg>\n')
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
