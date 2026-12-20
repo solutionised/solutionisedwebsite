@@ -236,7 +236,6 @@ def home():
   <div class="wrap">
     <h2 class="big" id="trust">Security you can rely on</h2>
     {trust_list()}
-    <p class="center mt"><a href="{L('security/', d)}">How we keep your data safe</a></p>
   </div>
 </section>
 """
@@ -694,6 +693,8 @@ def legal_pages():
 <p>Legitimate interests: replying to enquiries, and keeping the website secure.</p>
 <h2>Who we share it with</h2>
 <p>Only our service providers (Microsoft and Cloudflare, and our email provider), under contracts that protect your data. We never sell personal data.</p>
+<h2>How we keep your data safe</h2>
+<p>Data is hosted on Microsoft Azure in the UK, the website is protected by Cloudflare, and {COMPANY['name']} is Cyber Essentials certified. Read more on our <a href="{L('security/', 1)}">Trust &amp; security</a> page.</p>
 <h2>Your rights</h2>
 <p>You can ask for a copy of your data, or ask us to correct or delete it, or object to how we use it. Email <a href="mailto:{e}">{e}</a>. You can also complain to the Information Commissioner's Office at ico.org.uk.</p>
 """)
