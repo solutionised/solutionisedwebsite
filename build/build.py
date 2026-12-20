@@ -358,7 +358,7 @@ def aylanex():
          "aylanex modules: incident management, emergency notifications, crisis management, risk assessments (including COSHH and PUWER), management of change, compliance monitoring, document control, equipment management and carbon measurement. UK hosted.",
          body, hero=("aylanex", "Safety, compliance and operations software"), small=True)
 
-def video_block(title, src, poster, label):
+def video_block(title, src, poster, label, shorts=None):
     return f"""
 <section class="section tight" aria-labelledby="watch">
   <div class="wrap">
@@ -368,9 +368,17 @@ def video_block(title, src, poster, label):
         <source src="{src}" type="video/mp4">
       </video>
     </div>
-    <p class="note center mt">Captions are part of the video, so it works with the sound off.</p>
+    <p class="note center mt">Captions are part of every video, so they work with the sound off.</p>
+    {shorts_html(shorts) if shorts else ""}
   </div>
 </section>"""
+
+def shorts_html(shorts):
+    cards = "".join(
+        f'''<li class="short"><div class="video-frame"><video controls preload="none" playsinline poster="{poster}" aria-label="{html.escape(t)}"><source src="{src}" type="video/mp4"></video></div>
+        <h3>{html.escape(t)}</h3><p>{html.escape(d)}</p></li>'''
+        for t, d, src, poster in shorts)
+    return f'<h3 class="shorts-title">Short on time? Watch one area</h3><ul class="shorts">{cards}</ul>'
 
 def deck_block(title, slides, img_prefix):
     out = []
@@ -446,7 +454,11 @@ def diarynex():
     </div>
   </div>
 </section>
-{video_block("Diarynex in a minute", "../assets/media/diarynex/diarynex.mp4", "../assets/media/diarynex/poster.jpg", "Diarynex in a minute: a captioned tour of the business app")}
+{video_block("Diarynex in a minute", "../assets/media/diarynex/diarynex.mp4", "../assets/media/diarynex/poster.jpg", "Diarynex in a minute: a captioned tour of the business app", shorts=[
+    ("Bookings", "Your diary, today's list and every booking · 22 seconds", "../assets/media/diarynex/diarynex-bookings.mp4", "../assets/media/diarynex/poster-bookings.jpg"),
+    ("Customers and your booking link", "Who books with you, and how they find you · 17 seconds", "../assets/media/diarynex/diarynex-customers.mp4", "../assets/media/diarynex/poster-customers.jpg"),
+    ("Setting up", "Opening hours, services and staff · 22 seconds", "../assets/media/diarynex/diarynex-setup.mp4", "../assets/media/diarynex/poster-setup.jpg"),
+])}
 {deck_block("Diarynex slides", DIARYNEX_SLIDES, "../assets/media/diarynex/")}
 <section class="section tight" aria-labelledby="features">
   <div class="wrap">
