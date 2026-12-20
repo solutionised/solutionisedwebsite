@@ -13,7 +13,7 @@ YEAR = 2026
 _ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
 def _ver(name):  # short content hash, so browsers and Cloudflare fetch a changed file at once
     return hashlib.sha1((_ASSETS / name).read_bytes()).hexdigest()[:8]
-CSS_V, JS_V, PLAYER_V = _ver("styles.css"), _ver("slides.js"), _ver("player.js")
+CSS_V, JS_V, PLAYER_V, MENU_V = _ver("styles.css"), _ver("slides.js"), _ver("player.js"), _ver("menu.js")
 SITE = "https://www.solutionised.com"
 
 COMPANY = {
@@ -121,7 +121,8 @@ def page(path, title, description, body, hero=None, small=False, slides=False, p
 <meta name="theme-color" content="#1b2a5c">{"".join(chr(10) + '<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in (jsonld or []))}
 <link rel="icon" href="{prefix}assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}assets/styles.css?v={CSS_V}">{f'''
+<link rel="stylesheet" href="{prefix}assets/styles.css?v={CSS_V}">
+<script src="{prefix}assets/menu.js?v={MENU_V}" defer></script>{f'''
 <script src="{prefix}assets/slides.js?v={JS_V}" defer></script>''' if slides else ""}{f'''
 <script src="{prefix}assets/player.js?v={PLAYER_V}" defer></script>''' if player else ""}
 </head>
@@ -130,7 +131,8 @@ def page(path, title, description, body, hero=None, small=False, slides=False, p
 <header class="site-header">
   <div class="bar">
     <a class="brand" href="{link(prefix, '')}"><img src="{prefix}assets/logo-white.png" alt="Solutionised Ltd home" width="260" height="80"></a>
-    <nav aria-label="Main"><ul class="nav">{nav}</ul></nav>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="main-nav"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+    <nav id="main-nav" class="main-nav" aria-label="Main"><ul class="nav">{nav}</ul></nav>
   </div>
 </header>
 {hero_html}
