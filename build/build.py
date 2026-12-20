@@ -654,12 +654,7 @@ def contact():
       <dl>
         <dt>Email</dt>
         <dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
-        <dt>Company details</dt>
-        <dd><a href="{L('company/', 1)}">Company information</a></dd>
-        <dt>Product sites</dt>
-        <dd><a href="https://www.aylanex.com">aylanex.com</a> · <a href="https://www.diarynex.com">diarynex.com</a></dd>
       </dl>
-      <p class="note">Already a Diarynex or Aylanex customer? Use the help and contact options inside the product for the fastest answer.</p>
     </div>
   </div>
 </section>
