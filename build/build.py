@@ -31,7 +31,7 @@ ORG_LD = {
     "address": {"@type": "PostalAddress", "streetAddress": "1 The Carriages, Northern Road", "addressLocality": "Kintore",
                 "addressRegion": "Aberdeenshire", "postalCode": "AB51 0TL", "addressCountry": "GB"},
     "identifier": {"@type": "PropertyValue", "propertyID": "Companies House", "value": "SC887953"},
-    "brand": [{"@type": "Brand", "name": "aylanex"}, {"@type": "Brand", "name": "Diarynex"}],
+    "brand": [{"@type": "Brand", "name": "Aylanex"}, {"@type": "Brand", "name": "Diarynex"}],
 }
 
 def app_ld(name, desc, url, category):
@@ -79,7 +79,7 @@ def trust_list():
     return f'<ul class="trust">{items}</ul>'
 
 # ---------- page shell ----------
-NAV = [("", "Home"), ("aylanex/", "aylanex"), ("diarynex/", "Diarynex"), ("security/", "Trust & security"), ("about/", "About"), ("contact/", "Contact")]
+NAV = [("", "Home"), ("aylanex/", "Aylanex"), ("diarynex/", "Diarynex"), ("security/", "Trust & security"), ("about/", "About"), ("contact/", "Contact")]
 FOOT = [("privacy/", "Privacy"), ("cookies/", "Cookies"), ("terms/", "Website terms"), ("accessibility/", "Accessibility"), ("company/", "Company information"), ("contact/", "Contact")]
 
 def link(prefix, path):
@@ -139,7 +139,7 @@ def page(path, title, description, body, hero=None, small=False, slides=False, p
 </main>
 <footer class="cta">
   <a class="btn" href="{link(prefix, 'contact/')}">Get in Touch</a>
-  <p>Talk to Solutionised about aylanex, Diarynex or a project of your own.</p>
+  <p>Talk to Solutionised about Aylanex, Diarynex or a project of your own.</p>
   <nav aria-label="Footer"><ul class="foot-links">{foot}</ul></nav>
   <p class="small">© {YEAR} {COMPANY['name']} · Company No. {COMPANY['number']} · ICO Reg. {COMPANY['ico']}</p>
 </footer>
@@ -163,7 +163,7 @@ def home():
   <div class="wrap">
     <h2 class="big">Why Choose Solutionised?</h2>
     <div class="prose">
-      <p class="lead">Solutionised is a Scottish software company. We build and run two products: <strong>aylanex</strong>, for safety, compliance and operations, and <strong>Diarynex</strong>, for online booking.</p>
+      <p class="lead">Solutionised is a Scottish software company. We build and run two products: <strong>Aylanex</strong>, for safety, compliance and operations, and <strong>Diarynex</strong>, for online booking.</p>
       <p>Both are built, hosted and supported by us from the UK, with your data kept on Microsoft Azure in the UK. Solutionised holds Cyber Essentials certification and is registered with the Information Commissioner's Office.</p>
       <p>As a small, focused team we work closely with every customer. We listen, we answer quickly, and we keep improving our products with the people who use them. Where a customer needs something more, we can also tailor, integrate or build software around the way they work.</p>
     </div>
@@ -174,10 +174,10 @@ def home():
     <h2 class="big" id="products">Our Products</h2>
     <div class="cards">
       <article class="card product">
-        <h3 class="title">aylanex</h3>
+        <h3 class="title">Aylanex</h3>
         <p class="kicker">Safety, compliance and operations</p>
         <p>Nine modules in one secure online system: incident management, immediate event notification, crisis management, business risks, change management, compliance monitoring, documents, equipment and carbon. Built for organisations that need clear records, the right approvals and evidence ready for an audit.</p>
-        <p class="actions"><a class="btn navy" href="{L('aylanex/', d)}">About aylanex</a></p>
+        <p class="actions"><a class="btn navy" href="{L('aylanex/', d)}">About Aylanex</a></p>
       </article>
       <article class="card product">
         <h3 class="title">Diarynex</h3>
@@ -243,9 +243,9 @@ def home():
 </section>
 """
     page("", "Solutionised | UK software for compliance and online booking",
-         "Scottish software company behind aylanex, for safety and compliance, and Diarynex, for online booking. UK hosted and Cyber Essentials certified.",
+         "Scottish software company behind Aylanex, for safety and compliance, and Diarynex, for online booking. UK hosted and Cyber Essentials certified.",
          body, hero=("Innovative technology solutions to transform your challenges into opportunities",
-                     "Home of aylanex and Diarynex, built and supported in the UK"), jsonld=[ORG_LD, {"@context": "https://schema.org", "@type": "WebSite", "name": "Solutionised", "url": SITE + "/"}])
+                     "Home of Aylanex and Diarynex, built and supported in the UK"), jsonld=[ORG_LD, {"@context": "https://schema.org", "@type": "WebSite", "name": "Solutionised", "url": SITE + "/"}])
 
 from aylanex_modules import MODULES, LEVELS, SKILL_LOG, PLATFORM_STANDARD, PLATFORM_OPTIONS
 
@@ -310,15 +310,15 @@ def aylanex():
 <section class="section">
   <div class="wrap">
     <div class="prose">
-      <p class="lead">aylanex brings safety, compliance and operational records into one secure online system, so your team works from the same information and you are ready for an audit at any time.</p>
+      <p class="lead">Aylanex brings safety, compliance and operational records into one secure online system, so your team works from the same information and you are ready for an audit at any time.</p>
       <p>Choose the modules you need. Each one works on its own and alongside the others, with the same people, departments and sites across them all. Every module has three levels: <strong>My page</strong> for everyone, <strong>Editor</strong> for the people who manage the work, and <strong>Admin</strong> for the people who set it up.</p>
     </div>
   </div>
 </section>
 <section class="section tight" aria-labelledby="overview-video">
   <div class="wrap">
-    <h2 class="group" id="overview-video">aylanex in two minutes</h2>
-    <div class="video-wide">{ay_video("aylanex", "overview", "aylanex overview", "../")}</div>
+    <h2 class="group" id="overview-video">Aylanex in two minutes</h2>
+    <div class="video-wide">{ay_video("aylanex", "overview", "Aylanex overview", "../")}</div>
   </div>
 </section>
 <section class="section tight" aria-labelledby="grid">
@@ -344,10 +344,10 @@ def aylanex():
   </div>
 </section>
 """
-    page("aylanex/", "aylanex | Safety and compliance software | Solutionised",
-         "aylanex: nine modules for incidents, risk, COSHH, change, compliance, documents, equipment and carbon. Watch each module at every level.",
-         body, hero=("aylanex", "Safety, compliance and operations software"), small=True, player=True,
-         jsonld=[app_ld("aylanex", "Safety, compliance and operations software with modules for incidents, business risks, change, compliance, documents, equipment and carbon.", SITE + "/aylanex/", "BusinessApplication")])
+    page("aylanex/", "Aylanex | Safety and compliance software | Solutionised",
+         "Aylanex: nine modules for incidents, risk, COSHH, change, compliance, documents, equipment and carbon. Watch each module at every level.",
+         body, hero=("Aylanex", "Safety, compliance and operations software"), small=True, player=True,
+         jsonld=[app_ld("Aylanex", "Safety, compliance and operations software with modules for incidents, business risks, change, compliance, documents, equipment and carbon.", SITE + "/aylanex/", "BusinessApplication")])
     for m in MODULES:
         module_page(m)
     skill_log_page()
@@ -368,7 +368,7 @@ def module_page(m):
     body = f"""
 <section class="section">
   <div class="wrap">
-    <p class="crumb"><a href="{back}">aylanex</a> › {html.escape(m["group"])}</p>
+    <p class="crumb"><a href="{back}">Aylanex</a> › {html.escape(m["group"])}</p>
     <div class="prose"><p class="lead">{html.escape(m["purpose"])}</p></div>
   </div>
 </section>
@@ -384,18 +384,18 @@ def module_page(m):
   <div class="wrap">
     <div class="panel">
       <h2>See {html.escape(m["name"])} for yourself</h2>
-      <p>Part of aylanex, hosted on Microsoft Azure in the UK and built by Solutionised Ltd, a Cyber Essentials certified company.</p>
-      <p class="btn-row"><a class="btn" href="{L('contact/', d)}">Ask for a demonstration</a> <a class="btn outline-light" href="{back}">All aylanex modules</a></p>
+      <p>Part of Aylanex, hosted on Microsoft Azure in the UK and built by Solutionised Ltd, a Cyber Essentials certified company.</p>
+      <p class="btn-row"><a class="btn" href="{L('contact/', d)}">Ask for a demonstration</a> <a class="btn outline-light" href="{back}">All Aylanex modules</a></p>
     </div>
     <nav class="other-mods mt" aria-label="Other modules"><p>Other modules:</p><ul>{others}</ul></nav>
   </div>
 </section>
 """
-    desc = m["purpose"] if len(m["purpose"]) <= 160 else m["tagline"] + ". Part of aylanex, UK-hosted safety and compliance software."
-    page(f"aylanex/{m['slug']}/", f"{m['name']} | aylanex"[:60],
+    desc = m["purpose"] if len(m["purpose"]) <= 160 else m["tagline"] + ". Part of Aylanex, UK-hosted safety and compliance software."
+    page(f"aylanex/{m['slug']}/", f"{m['name']} | Aylanex"[:60],
          desc,
          body, hero=(html.escape(m["name"]), html.escape(m["tagline"])), small=True,
-         jsonld=[crumbs_ld([("aylanex", SITE + "/aylanex/"), (m["name"], SITE + f"/aylanex/{m['slug']}/")])])
+         jsonld=[crumbs_ld([("Aylanex", SITE + "/aylanex/"), (m["name"], SITE + f"/aylanex/{m['slug']}/")])])
 
 def skill_log_page():
     d = 2
@@ -403,7 +403,7 @@ def skill_log_page():
     body = f"""
 <section class="section">
   <div class="wrap">
-    <p class="crumb"><a href="{L('aylanex/', d)}">aylanex</a> › Coming soon</p>
+    <p class="crumb"><a href="{L('aylanex/', d)}">Aylanex</a> › Coming soon</p>
     <div class="coming"><h2>Coming soon</h2><p>Skill Log is being built and is not available yet. Ask us to tell you when it is ready.</p></div>
     <div class="prose mt"><p class="lead">{html.escape(SKILL_LOG["purpose"])}</p><ul>{pts}</ul></div>
     <h2 class="group mt" id="preview">Early preview</h2>
@@ -417,8 +417,8 @@ def skill_log_page():
   </div>
 </section>
 """
-    page("aylanex/skill-log/", "Skill Log (coming soon) | aylanex",
-         "Skill Log, training management for aylanex, is coming soon. See who must hold what training, and whether it is valid or expiring.",
+    page("aylanex/skill-log/", "Skill Log (coming soon) | Aylanex",
+         "Skill Log, training management for Aylanex, is coming soon. See who must hold what training, and whether it is valid or expiring.",
          body, hero=("Skill Log", "Coming soon"), small=True)
 
 def video_block(title, src, poster, label, shorts=None):
@@ -606,11 +606,11 @@ def security():
       <li><strong>Information Commissioner's Office:</strong> registration {COMPANY['ico']}. You can check it on the ICO's public register.</li>
     </ul>
     <h2>Where your data is kept</h2>
-    <p>aylanex and Diarynex store customer data on Microsoft Azure in the UK South region. Our websites are protected by Cloudflare.</p>
+    <p>Aylanex and Diarynex store customer data on Microsoft Azure in the UK South region. Our websites are protected by Cloudflare.</p>
     <h2>Product security pages</h2>
     <ul>
       <li><a href="https://app.diarynex.com/security">Diarynex security</a></li>
-      <li><a href="https://www.aylanex.com">aylanex</a> (ask us for our security and compliance pack)</li>
+      <li><a href="https://www.aylanex.com">Aylanex</a> (ask us for our security and compliance pack)</li>
     </ul>
     <h2>Reporting a security issue</h2>
     <p>If you think you have found a security problem in any Solutionised website or product, please email <a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a> with "Security" in the subject. Our <a href="../.well-known/security.txt">security.txt</a> has the details.</p>
@@ -629,7 +629,7 @@ def about():
     <p>We build software products that solve everyday operational problems, and we run them ourselves: development, hosting, security and support all sit with one UK team.</p>
     <h2>What we make</h2>
     <ul>
-      <li><a href="{L('aylanex/', 1)}">aylanex</a>: safety, compliance and operations software for organisations.</li>
+      <li><a href="{L('aylanex/', 1)}">Aylanex</a>: safety, compliance and operations software for organisations.</li>
       <li><a href="{L('diarynex/', 1)}">Diarynex</a>: online booking for UK sole traders and small teams.</li>
     </ul>
     <h2>How we work</h2>
@@ -643,7 +643,7 @@ def about():
 </section>
 """
     page("about/", "About Solutionised | Scottish software company",
-         "Solutionised Ltd is a software company registered in Scotland and based in Aberdeenshire, building aylanex and Diarynex.",
+         "Solutionised Ltd is a software company registered in Scotland and based in Aberdeenshire, building Aylanex and Diarynex.",
          body, hero=("About Solutionised", "Software solved, from Aberdeenshire"), small=True)
 
 def contact():
@@ -651,7 +651,7 @@ def contact():
 <section class="section">
   <div class="wrap">
     <div class="contact-box">
-      <p class="lead">We'd be glad to hear from you, whether it's about aylanex, Diarynex or a project of your own.</p>
+      <p class="lead">We'd be glad to hear from you, whether it's about Aylanex, Diarynex or a project of your own.</p>
       <dl>
         <dt>Email</dt>
         <dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
@@ -660,13 +660,13 @@ def contact():
         <dt>Product sites</dt>
         <dd><a href="https://www.aylanex.com">aylanex.com</a> · <a href="https://www.diarynex.com">diarynex.com</a></dd>
       </dl>
-      <p class="note">Already a Diarynex or aylanex customer? Use the help and contact options inside the product for the fastest answer.</p>
+      <p class="note">Already a Diarynex or Aylanex customer? Use the help and contact options inside the product for the fastest answer.</p>
     </div>
   </div>
 </section>
 """
     page("contact/", "Contact Solutionised",
-         "Contact Solutionised Ltd about aylanex, Diarynex or a software project.",
+         "Contact Solutionised Ltd about Aylanex, Diarynex or a software project.",
          body, hero=("Contact Us", None), small=True)
 
 LEGAL_DESC = {
@@ -683,7 +683,7 @@ def legal(path, title, h1, paras):
 def legal_pages():
     e = COMPANY["email"]
     legal("privacy/", "Privacy notice", "Privacy notice", f"""
-<p class="note">Draft for review, December 2026. This notice covers the solutionised.com website only. aylanex and Diarynex have their own privacy notices.</p>
+<p class="note">Draft for review, December 2026. This notice covers the solutionised.com website only. Aylanex and Diarynex have their own privacy notices.</p>
 <h2>Who we are</h2>
 <p>{COMPANY['name']} ("we") is the data controller for this website. Company number {COMPANY['number']}, registered office {COMPANY['office']}. ICO registration {COMPANY['ico']}. Contact: <a href="mailto:{e}">{e}</a>.</p>
 <h2>What we collect</h2>
@@ -702,13 +702,13 @@ def legal_pages():
     legal("cookies/", "Cookies", "Cookies", """
 <p class="lead">This website sets no cookies.</p>
 <p>We don't use advertising, tracking or analytics cookies, so there is nothing to accept or decline. Cloudflare, which protects the site, may set a strictly necessary security cookie if it needs to check that a visitor is not a harmful bot.</p>
-<p>aylanex and Diarynex have their own cookie statements, available in each product.</p>
+<p>Aylanex and Diarynex have their own cookie statements, available in each product.</p>
 """)
     legal("terms/", "Website terms", "Website terms", f"""
 <p class="note">Draft for review, December 2026.</p>
 <p>This website is run by {COMPANY['name']}, registered in Scotland, company number {COMPANY['number']}.</p>
 <ul>
-<li>The information here is general. Each product's own terms apply when you use aylanex or Diarynex.</li>
+<li>The information here is general. Each product's own terms apply when you use Aylanex or Diarynex.</li>
 <li>We try to keep this site accurate and available but cannot promise it will always be.</li>
 <li>The content, names and logos on this site belong to {COMPANY['name']}. Please don't copy them without permission.</li>
 <li>Links to other sites are for convenience. We are not responsible for their content.</li>
@@ -732,7 +732,7 @@ def company():
         <dt>Registered office</dt><dd>{COMPANY['office'].replace(', ', '<br>')}</dd>
         <dt>Data protection</dt><dd>Registered with the Information Commissioner's Office, {COMPANY['ico']}</dd>
         <dt>Cyber Essentials</dt><dd>Certificate {COMPANY['ce_cert']}, issued 25 November 2026</dd>
-        <dt>Products</dt><dd>aylanex and Diarynex are products of {COMPANY['name']}. Diarynex is a trading name of {COMPANY['name']}.</dd>
+        <dt>Products</dt><dd>Aylanex and Diarynex are products of {COMPANY['name']}. Diarynex is a trading name of {COMPANY['name']}.</dd>
         <dt>Email</dt><dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
       </dl>
     </div>
@@ -748,7 +748,7 @@ def notfound():
 <section class="section"><div class="wrap prose center">
 <p class="lead">Sorry, that page isn't here. Some pages moved when we updated the site.</p>
 <p><a class="btn navy" href="/">Go to the home page</a></p>
-<p><a href="/aylanex/">aylanex</a> · <a href="/diarynex/">Diarynex</a> · <a href="/contact/">Contact</a></p>
+<p><a href="/aylanex/">Aylanex</a> · <a href="/diarynex/">Diarynex</a> · <a href="/contact/">Contact</a></p>
 </div></section>"""
     page("404", "Page not found | Solutionised", "This page could not be found.", body, hero=("Page not found", None), small=True)
 

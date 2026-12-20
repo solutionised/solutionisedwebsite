@@ -36,8 +36,8 @@ p { margin: 0 0 1em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Header bar */
-.site-header { padding: 20px 20px 0; }
-.bar { background: var(--navy); color: var(--white); max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 52px; flex-wrap: wrap; }
+.site-header { padding: 20px 0 0; }
+.bar { background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px max(52px, calc((100% - 1196px) / 2)); flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; color: var(--white); text-decoration: none; min-height: 44px; }
 .brand img { height: 64px; width: auto; display: block; }
 .nav { display: flex; flex-wrap: wrap; gap: 4px 30px; list-style: none; margin: 0; padding: 0; }
