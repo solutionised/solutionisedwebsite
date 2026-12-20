@@ -170,3 +170,30 @@ h2.group { font-size: clamp(1.4rem, 2.4vw, 1.8rem); text-align: center; margin-b
 .bespoke p:last-child { margin-bottom: 0; }
 .bespoke .btn { background: var(--white); color: var(--navy); }
 .bespoke .btn:hover { background: #e6ecf8; }
+
+/* Product videos and slide decks (owner, 20 Dec) */
+.video-frame { max-width: 960px; margin: 0 auto; border-radius: var(--radius); overflow: hidden; background: #000; box-shadow: 0 8px 30px rgba(20, 30, 70, .18); }
+.video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.deck { max-width: 1040px; margin: 0 auto; outline-offset: 4px; }
+.deck-track { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: var(--radius); background: var(--white); border: 1px solid #ddd; scrollbar-width: none; }
+.deck-track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; display: flex; align-items: center; gap: 28px; padding: 36px 40px; box-sizing: border-box; }
+.slide-text { flex: 1 1 0; min-width: 0; }
+.slide h3 { font-size: clamp(1.3rem, 2.6vw, 2rem); color: var(--navy); margin-bottom: .5em; }
+.slide ul { margin: 0; padding-left: 1.1em; font-size: clamp(.9rem, 1.5vw, 1.1rem); color: var(--ink); }
+.slide li { margin-bottom: .45em; }
+.slide.with-img .slide-text { flex: 0 0 34%; }
+.slide img { flex: 1 1 0; min-width: 0; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(20, 30, 70, .16); }
+.title-slide { justify-content: center; text-align: center; background: linear-gradient(135deg, #eef1fc, #f6f3ff); }
+.title-slide .slide-text { flex: 0 1 auto; }
+.title-slide h3 { font-size: clamp(2rem, 5vw, 3.4rem); }
+.title-slide ul { list-style: none; padding: 0; }
+.slide-sub { font-family: var(--head); font-weight: 600; font-size: clamp(1rem, 2vw, 1.4rem); margin-bottom: 1em; }
+.deck-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; }
+.deck-nav button { min-width: 48px; min-height: 48px; border-radius: 999px; border: 2px solid var(--navy); background: var(--white); color: var(--navy); font-size: 1.3rem; cursor: pointer; }
+.deck-nav button:disabled { opacity: .35; cursor: default; }
+.deck-count { font-family: var(--head); font-weight: 600; min-width: 64px; text-align: center; }
+@media (max-width: 760px) {
+  .slide { flex-direction: column; aspect-ratio: auto; min-height: 420px; padding: 22px 20px; gap: 16px; align-items: stretch; justify-content: center; }
+  .slide.with-img .slide-text { flex: 0 0 auto; }
+}

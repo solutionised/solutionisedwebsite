@@ -64,7 +64,7 @@ def link(prefix, path):
         return prefix + (path + "index.html")
     return prefix + path if path else (prefix or "./")
 
-def page(path, title, description, body, hero=None, small=False):
+def page(path, title, description, body, hero=None, small=False, slides=False):
     depth = path.count("/")
     prefix = "../" * depth
     if path == "404":  # served at any depth, so it uses links from the site root
@@ -98,7 +98,8 @@ def page(path, title, description, body, hero=None, small=False):
 <meta name="theme-color" content="#1b2a5c">
 <link rel="icon" href="{prefix}assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}assets/styles.css">
+<link rel="stylesheet" href="{prefix}assets/styles.css">{f'''
+<script src="{prefix}assets/slides.js" defer></script>''' if slides else ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -353,6 +354,74 @@ def aylanex():
          "aylanex modules: incident management, emergency notifications, crisis management, risk assessments (including COSHH and PUWER), management of change, compliance monitoring, document control, equipment management and carbon measurement. UK hosted.",
          body, hero=("aylanex", "Safety, compliance and operations software"), small=True)
 
+def video_block(title, src, poster, label):
+    return f"""
+<section class="section tight" aria-labelledby="watch">
+  <div class="wrap">
+    <h2 class="group" id="watch">{html.escape(title)}</h2>
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="{poster}" aria-label="{html.escape(label)}">
+        <source src="{src}" type="video/mp4">
+      </video>
+    </div>
+    <p class="note center mt">Captions are part of the video, so it works with the sound off.</p>
+  </div>
+</section>"""
+
+def deck_block(title, slides, img_prefix):
+    out = []
+    for i, sl in enumerate(slides, 1):
+        pts = "".join(f"<li>{html.escape(x)}</li>" for x in sl.get("points", []))
+        img = (f'<img src="{img_prefix}{sl["img"]}" alt="{html.escape(sl.get("alt", sl["title"]))}" loading="lazy" width="1200" height="615">'
+               if sl.get("img") else "")
+        kind = "slide" + (" with-img" if img else "") + (" title-slide" if sl.get("cover") else "")
+        sub = f'<p class="slide-sub">{html.escape(sl["sub"])}</p>' if sl.get("sub") else ""
+        out.append(f'<li class="{kind}" aria-roledescription="slide" aria-label="{i} of {len(slides)}">'
+                   f'<div class="slide-text"><h3>{html.escape(sl["title"])}</h3>{sub}'
+                   + (f"<ul>{pts}</ul>" if pts else "") + f'</div>{img}</li>')
+    return f"""
+<section class="section tight" aria-labelledby="slides">
+  <div class="wrap">
+    <h2 class="group" id="slides">{html.escape(title)}</h2>
+    <div class="deck" tabindex="0" aria-roledescription="carousel" aria-label="{html.escape(title)}">
+      <ul class="deck-track">{''.join(out)}</ul>
+      <div class="deck-nav">
+        <button type="button" class="deck-prev" aria-label="Previous slide">&#8592;</button>
+        <span class="deck-count" aria-live="polite">1 / {len(slides)}</span>
+        <button type="button" class="deck-next" aria-label="Next slide">&#8594;</button>
+      </div>
+    </div>
+    <p class="note center mt">Screens show fictional data which does not reflect real accounts.</p>
+  </div>
+</section>"""
+
+DIARYNEX_SLIDES = [
+    {"cover": True, "title": "Diarynex", "sub": "Your diary, bookable online",
+     "points": ["Online booking for UK sole traders and small teams", "Built for salons, clinics and service professionals", "A Solutionised Ltd product"]},
+    {"title": "Your week at a glance", "img": "screen1.jpg",
+     "points": ["Day and week views of every booking", "Add a booking for a customer who calls", "Customers book online 24/7"]},
+    {"title": "Today, sorted", "img": "screen2.jpg",
+     "points": ["Every booking for the day", "The time, service and who's doing it", "Confirmed and pending at a glance"]},
+    {"title": "Every booking in one list", "img": "screen3.jpg",
+     "points": ["Find, change or cancel a booking", "Customers can manage their own booking from their confirmation email"]},
+    {"title": "Your customers", "img": "screen4.jpg",
+     "points": ["Contact details and visit history in one place", "Search by name, email or phone"]},
+    {"title": "Hours and closed days", "img": "screen5.jpg",
+     "points": ["Set opening hours for each day", "Add closed days, such as holidays"]},
+    {"title": "Services", "img": "screen6.jpg",
+     "points": ["What customers can book", "Each service has its own length and price"]},
+    {"title": "Staff diaries", "img": "screen7.jpg",
+     "points": ["Each person has their own diary and hours", "Staff request time off from their phone, and you approve it", "Each person sees only what their role allows"]},
+    {"title": "Your booking link", "img": "screen8.jpg",
+     "points": ["Copy and share your booking link", "Print the QR code for your window or counter"]},
+    {"title": "Payments and reminders",
+     "points": ["Card payments go straight to your own Stripe account, with no commission", "Take a deposit, the full price or nothing up front", "Automatic confirmations and reminders by email", "Optional text reminders through your own FireText account"]},
+    {"title": "Security you can rely on",
+     "points": ["Two-step sign-in, or a passkey with your fingerprint, face or PIN", "Hosted on Microsoft Azure in the UK and protected by Cloudflare", "Solutionised Ltd is Cyber Essentials certified and registered with the ICO"]},
+    {"cover": True, "title": "Get started", "sub": "diarynex.com",
+     "points": ["Set up your services and hours", "Share your booking link", "Start taking bookings"]},
+]
+
 def diarynex():
     d = 1
     feats = [
@@ -373,6 +442,8 @@ def diarynex():
     </div>
   </div>
 </section>
+{video_block("Diarynex in a minute", "../assets/media/diarynex/diarynex.mp4", "../assets/media/diarynex/poster.jpg", "Diarynex in a minute: a captioned tour of the business app")}
+{deck_block("Diarynex slides", DIARYNEX_SLIDES, "../assets/media/diarynex/")}
 <section class="section tight" aria-labelledby="features">
   <div class="wrap">
     <h2 class="big" id="features">Features</h2>
@@ -391,7 +462,7 @@ def diarynex():
 """
     page("diarynex/", "Diarynex | Online booking for UK sole traders and small teams | Solutionised",
          "Diarynex makes your diary bookable online: 24/7 bookings, no commission on payments, automatic reminders and staff diaries. Built for salons, clinics and service professionals.",
-         body, hero=("Diarynex", "Your diary, bookable online"), small=True)
+         body, hero=("Diarynex", "Your diary, bookable online"), small=True, slides=True)
 
 def security():
     body = f"""
