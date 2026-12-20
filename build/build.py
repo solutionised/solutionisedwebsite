@@ -156,7 +156,7 @@ def home():
       <article class="card product">
         <h3 class="title">aylanex</h3>
         <p class="kicker">Safety, compliance and operations</p>
-        <p>Nine modules in one secure online system: incidents, emergency notifications, crisis management, risk assessments, change, compliance monitoring, documents, equipment and carbon. Built for organisations that need clear records, the right approvals and evidence ready for an audit.</p>
+        <p>Nine modules in one secure online system: incident management, immediate event notification, crisis management, business risks, change management, compliance monitoring, documents, equipment and carbon. Built for organisations that need clear records, the right approvals and evidence ready for an audit.</p>
         <p class="actions"><a class="btn navy" href="{L('aylanex/', d)}">About aylanex</a></p>
       </article>
       <article class="card product">
@@ -237,7 +237,7 @@ AYLANEX_GROUPS = [
           "Safety alerts to staff",
           "Analytics, calendar and compiled reports in print and PDF",
           "Roles for reporters, investigators, department managers and administrators"]),
-        ("Incident Emergency Notifications",
+        ("Immediate Event Notification (IEN)",
          "Send a safety alert or critical message to chosen groups by email and SMS, and keep everyone updated as the situation changes.",
          ["Alerts by email and, where a mobile number is held, by SMS",
           "Notification and email groups, set up in advance",
@@ -251,7 +251,7 @@ AYLANEX_GROUPS = [
           "Closed crisis logs kept for review and lessons learned"]),
     ]),
     ("risk", "Risk and change", [
-        ("Risk Assessments",
+        ("Business Risks",
          "Write, approve, share and review risk assessments, including COSHH and PUWER, from one register.",
          ["General risk assessments with a hazard library and rating bands",
           "COSHH assessments for hazardous substances, following the 20 sections of the COSHH sheet",
@@ -259,7 +259,7 @@ AYLANEX_GROUPS = [
           "Approvals, and acknowledgements from the staff who must read each assessment",
           "A heat map of risk, review dates and reminders",
           "Register with filters and exports, reports by department, site, rating, hazard or assessor, and printing"]),
-        ("Management of Change",
+        ("Change Management",
          "Control changes to your operations, so nothing goes ahead without the right assessment and approval.",
          ["Raise a change request and follow it through to completion",
           "Change types, approval routes and risk bands set by your organisation",
@@ -338,6 +338,11 @@ def aylanex():
   </div>
 </section>
 {groups}
+<section class="section tight" aria-labelledby="coming">
+  <div class="wrap">
+    <div class="coming"><h2 id="coming">Coming soon: Skill Log</h2><p>Training management: who must complete what, and whether each person's training is valid, expiring, expired or missing.</p></div>
+  </div>
+</section>
 <section class="section tight" aria-labelledby="platform">
   <div class="wrap">
     <h2 class="group" id="platform">Included with every module</h2>
@@ -355,7 +360,7 @@ def aylanex():
 </section>
 """
     page("aylanex/", "aylanex | Safety, compliance and operations software | Solutionised",
-         "aylanex modules: incident management, emergency notifications, crisis management, risk assessments (including COSHH and PUWER), management of change, compliance monitoring, document control, equipment management and carbon measurement. UK hosted.",
+         "aylanex modules: incident management, immediate event notification, crisis management, business risks (risk assessments including COSHH and PUWER), change management, compliance monitoring, document control, equipment management and carbon measurement. UK hosted.",
          body, hero=("aylanex", "Safety, compliance and operations software"), small=True)
 
 def video_block(title, src, poster, label, shorts=None):
