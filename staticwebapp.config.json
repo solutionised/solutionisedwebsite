@@ -17,7 +17,7 @@
     },
     {
       "route": "/Incident-Management-System*",
-      "redirect": "/aylanex/",
+      "redirect": "/aylanex/incident-management/",
       "statusCode": 301
     },
     {

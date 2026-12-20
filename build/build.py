@@ -4,6 +4,7 @@ python3 build.py            -> site for Azure Static Web Apps (links like aylane
 python3 build.py --preview  -> same pages, links end in index.html (for previewing anywhere)
 """
 import json, sys, datetime, pathlib, html, hashlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 PREVIEW = "--preview" in sys.argv
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -227,141 +228,160 @@ def home():
          body, hero=("Innovative technology solutions to transform your challenges into opportunities",
                      "Home of aylanex and Diarynex, built and supported in the UK"))
 
-AYLANEX_GROUPS = [
-    ("safety", "Safety and incidents", [
-        ("Incident Management",
-         "Report incidents quickly and follow each one from first review to closure, with the report, investigation, evidence and corrective actions on one record.",
-         ["Incident reporting, including by QR code displayed at your sites",
-          "Optional body map to record injuries, condition and treatment",
-          "Investigations, evidence and corrective actions with owners and due dates",
-          "Safety alerts to staff",
-          "Analytics, calendar and compiled reports in print and PDF",
-          "Roles for reporters, investigators, department managers and administrators"]),
-        ("Immediate Event Notification (IEN)",
-         "Send a safety alert or critical message to chosen groups by email and SMS, and keep everyone updated as the situation changes.",
-         ["Alerts by email and, where a mobile number is held, by SMS",
-          "Notification and email groups, set up in advance",
-          "Follow-up updates and closing messages",
-          "A full log: when each message went, who sent it and how many emails and texts went out"]),
-        ("Crisis Management",
-         "A live workspace to coordinate a major incident or a training exercise, saved afterwards as a complete record.",
-         ["A timed log of events and decisions",
-          "Task list, scene brief, attendance and the next meeting in one place",
-          "Notifications to the people involved",
-          "Closed crisis logs kept for review and lessons learned"]),
-    ]),
-    ("risk", "Risk and change", [
-        ("Business Risks",
-         "Write, approve, share and review risk assessments, including COSHH and PUWER, from one register.",
-         ["General risk assessments with a hazard library and rating bands",
-          "COSHH assessments for hazardous substances, following the 20 sections of the COSHH sheet",
-          "PUWER assessments for work equipment, with a checklist and overall risk",
-          "Approvals, and acknowledgements from the staff who must read each assessment",
-          "A heat map of risk, review dates and reminders",
-          "Register with filters and exports, reports by department, site, rating, hazard or assessor, and printing"]),
-        ("Change Management",
-         "Control changes to your operations, so nothing goes ahead without the right assessment and approval.",
-         ["Raise a change request and follow it through to completion",
-          "Change types, approval routes and risk bands set by your organisation",
-          "Assessment, approvals and the parties affected and notified",
-          "Post-change review",
-          "KPIs for the changes in your scope"]),
-    ]),
-    ("compliance", "Compliance and documents", [
-        ("Compliance Monitoring",
-         "Know what your organisation must comply with, who owns each requirement, and whether checks are done on time.",
-         ["A register of obligations, each with an owner and how often it is checked",
-          "A yearly programme of checks, with checklists and reminders",
-          "Findings and the actions that put them right, with owners",
-          "Periodic assurance returns from each area, with due dates",
-          "Department KPIs with targets and Green, Amber and Red thresholds",
-          "Annual review and declaration, then roll the programme into the next year",
-          "Dashboards and reports for any department, site, area, category, person or period, with exports"]),
-        ("DocuLibrary",
-         "Your controlled document library: every new version goes through approval, is published, and can be issued to the staff who must read it.",
-         ["Controlled document tree, with categories and chapters",
-          "Versions and revision history",
-          "Approval workflows, including standard workflows you set up once",
-          "Issue documents to staff to read and acknowledge, with each response and its time recorded",
-          "Scheduled reviews, reminders and record retention",
-          "Compliance dashboard showing who has read and acknowledged what, by department"]),
-    ]),
-    ("assets", "Assets and environment", [
-        ("Equipment Management",
-         "Keep track of the equipment, PPE and vehicles your organisation looks after: where each item is, its status, maintenance and history.",
-         ["Equipment, PPE and vehicle registers",
-          "Maintenance records, and what is due",
-          "Sites, locations and storage",
-          "Documents attached to each item",
-          "Search, filters, reports and printing",
-          "Archive of retired items, with their history kept"]),
-        ("Carbon Measurement",
-         "Record the activity figures behind your organisation's carbon footprint and report on them.",
-         ["Monthly readings entered by departments and sites",
-          "Period totals reported by approved suppliers and other outside organisations",
-          "Greenhouse gas conversion factors, including the UK government (DESNZ) factor sets",
-          "Measurables set up for each site",
-          "Carbon reports"]),
-    ]),
-]
+from aylanex_modules import MODULES, LEVELS, SKILL_LOG, PLATFORM_STANDARD, PLATFORM_OPTIONS
 
-AYLANEX_PLATFORM = [
-    ("Access Centre", "Manage people, departments, sites and locations, and give each person the right level in each module: standard, editor or admin. Includes quarterly access reviews and a record of every change."),
-    ("Sign-in", "Microsoft single sign-on with your organisation's own rules, or a password with two-step verification."),
-    ("Your own environment", "Each customer has its own hosted environment on Microsoft Azure in the UK, and sees only its own data and the modules it chose."),
-    ("Help in every module", "Plain-English help for the page you are on, and guided tours of each screen."),
-    ("Group and multi-site", "See several sites together, with a roll-up across your group."),
-    ("Data export and trust", "Export your data, and a Trust and compliance page in the product."),
-]
+AY_MEDIA = pathlib.Path(__file__).resolve().parent.parent / "assets" / "media" / "aylanex"
+
+def ay_video(slug, level, label, prefix):
+    """A level's video if its file exists, otherwise a coming-soon panel."""
+    name = f"{slug}-{level}"
+    if (AY_MEDIA / f"{name}.mp4").exists():
+        poster = f' poster="{prefix}assets/media/aylanex/{name}.jpg"' if (AY_MEDIA / f"{name}.jpg").exists() else ""
+        return (f'<div class="video-frame"><video controls preload="none" playsinline{poster} aria-label="{html.escape(label)}">'
+                f'<source src="{prefix}assets/media/aylanex/{name}.mp4" type="video/mp4"></video></div>')
+    return '<div class="video-soon" role="img" aria-label="Video coming soon"><span>&#9654;</span><p>Video coming soon</p></div>'
+
+def ay_has_video(slug, level):
+    return (AY_MEDIA / f"{slug}-{level}.mp4").exists()
+
+def two_columns(heading, left_title, left_items, right_title, right_items, right_sub=None, hid="whats-in"):
+    inc = "".join(f"<li>{html.escape(x)}</li>" for x in left_items)
+    if right_items and isinstance(right_items[0], tuple):
+        opt = "".join(f"<li><strong>{html.escape(t)}</strong><span>{html.escape(d)}</span></li>" for t, d in right_items)
+        right = f'<ul class="options">{opt}</ul>'
+    else:
+        right = '<ul class="ticks">' + "".join(f"<li>{html.escape(x)}</li>" for x in right_items) + "</ul>"
+    sub = f'<p class="col-sub">{html.escape(right_sub)}</p>' if right_sub else ""
+    return f"""
+<section class="section tight" aria-labelledby="{hid}">
+  <div class="wrap">
+    <h2 class="big" id="{hid}">{html.escape(heading)}</h2>
+    <div class="two-col">
+      <div class="col-card"><h3>{html.escape(left_title)}</h3><ul class="ticks">{inc}</ul></div>
+      <div class="col-card"><h3>{html.escape(right_title)}</h3>{sub}{right}</div>
+    </div>
+  </div>
+</section>"""
 
 def aylanex():
     d = 1
-    jump = " · ".join(f'<a href="#{gid}">{html.escape(gname)}</a>' for gid, gname, _ in AYLANEX_GROUPS)
-    groups = ""
-    for gid, gname, mods in AYLANEX_GROUPS:
-        cards = ""
-        for name, purpose, contains in mods:
-            items = "".join(f"<li>{html.escape(c)}</li>" for c in contains)
-            cards += (f'<li class="module"><h3>{html.escape(name)}</h3><p>{html.escape(purpose)}</p>'
-                      f'<p class="contains">What it includes</p><ul>{items}</ul></li>')
-        groups += (f'<section class="section tight" id="{gid}" aria-labelledby="{gid}-h"><div class="wrap">'
-                   f'<h2 class="group" id="{gid}-h">{html.escape(gname)}</h2><ul class="modules">{cards}</ul></div></section>')
-    plat = "".join(f"<li><h3>{html.escape(t)}</h3><p>{html.escape(x)}</p></li>" for t, x in AYLANEX_PLATFORM)
+    rows = ""
+    for m in MODULES:
+        cells = ""
+        for key, label in LEVELS:
+            href = L(f"aylanex/{m['slug']}/", d - 0).replace("../aylanex/", "") if False else f"{m['slug']}/" + ("index.html" if PREVIEW else "") + f"#{key}"
+            state = "Watch" if ay_has_video(m["slug"], key) else "Coming soon"
+            cls = "cell-watch" if state == "Watch" else "cell-soon"
+            cells += f'<td data-l="{label}"><a class="{cls}" href="{href}"><span aria-hidden="true">&#9654;</span> {state}<span class="sr"> – {html.escape(m["name"])}, {label}</span></a></td>'
+        mod_href = f"{m['slug']}/" + ("index.html" if PREVIEW else "")
+        rows += (f'<tr><th scope="row"><a href="{mod_href}">{html.escape(m["name"])}</a>'
+                 f'<span>{html.escape(m["tagline"])}</span></th>{cells}</tr>')
+    sl_href = "skill-log/" + ("index.html" if PREVIEW else "")
     body = f"""
 <section class="section">
   <div class="wrap">
     <div class="prose">
       <p class="lead">aylanex brings safety, compliance and operational records into one secure online system, so your team works from the same information and you are ready for an audit at any time.</p>
-      <p>Choose the modules you need. Each one works on its own and alongside the others, with the same people, departments and sites across them all.</p>
+      <p>Choose the modules you need. Each one works on its own and alongside the others, with the same people, departments and sites across them all. Every module has three levels: <strong>My page</strong> for everyone, <strong>Editor</strong> for the people who manage the work, and <strong>Admin</strong> for the people who set it up.</p>
     </div>
-    <p class="jump center">Modules: {jump}</p>
   </div>
 </section>
-{groups}
-<section class="section tight" aria-labelledby="coming">
+<section class="section tight" aria-labelledby="overview-video">
   <div class="wrap">
-    <div class="coming"><h2 id="coming">Coming soon: Skill Log</h2><p>Training management: who must complete what, and whether each person's training is valid, expiring, expired or missing.</p></div>
+    <h2 class="group" id="overview-video">aylanex in two minutes</h2>
+    <div class="video-wide">{ay_video("aylanex", "overview", "aylanex overview", "../")}</div>
   </div>
 </section>
-<section class="section tight" aria-labelledby="platform">
+<section class="section tight" aria-labelledby="grid">
   <div class="wrap">
-    <h2 class="group" id="platform">Included with every module</h2>
-    <ul class="features">{plat}</ul>
+    <h2 class="big" id="grid">See each module at every level</h2>
+    <p class="center note">Choose a module for its demonstration page, or a level to go straight to its video.</p>
+    <div class="grid-wrap">
+      <table class="module-grid">
+        <thead><tr><th scope="col">Module</th>{''.join(f'<th scope="col">{label}</th>' for _, label in LEVELS)}</tr></thead>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
+    <div class="coming mt"><h2 id="coming">Coming soon: Skill Log</h2><p>Training management: who must hold what, and whether each person's training is valid, expiring, expired or missing. <a href="{sl_href}">About Skill Log</a></p></div>
   </div>
 </section>
+{two_columns("Included with every module", "Included as standard", PLATFORM_STANDARD, "Options you can set", PLATFORM_OPTIONS, hid="platform")}
 <section class="section tight">
   <div class="wrap">
     <div class="panel">
       <h2>Built for trust</h2>
       <p>Hosted on Microsoft Azure in the UK. Built and supported by Solutionised Ltd, a Cyber Essentials certified company.</p>
-      <p><a class="btn" href="https://www.aylanex.com">Visit aylanex.com</a></p>
+      <p class="btn-row"><a class="btn" href="https://www.aylanex.com">Visit aylanex.com</a> <a class="btn outline-light" href="{L('contact/', d)}">Ask for a demonstration</a></p>
     </div>
   </div>
 </section>
 """
     page("aylanex/", "aylanex | Safety, compliance and operations software | Solutionised",
-         "aylanex modules: incident management, immediate event notification, crisis management, business risks (risk assessments including COSHH and PUWER), change management, compliance monitoring, document control, equipment management and carbon measurement. UK hosted.",
+         "aylanex modules: Incident Management, Immediate Event Notification, Crisis Management, Business Risks (risk, COSHH and PUWER assessments), Change Management, Compliance Monitoring, DocuLibrary, Equipment Management and Carbon Measurement. UK hosted.",
          body, hero=("aylanex", "Safety, compliance and operations software"), small=True)
+    for m in MODULES:
+        module_page(m)
+    skill_log_page()
+
+def module_page(m):
+    d = 2
+    pre = "../" * d
+    levels = ""
+    for key, label in LEVELS:
+        who, pts = m["levels"][key]
+        items = "".join(f"<li>{html.escape(x)}</li>" for x in pts)
+        levels += (f'<li class="level" id="{key}"><p class="level-tag">{label}</p><h3>{html.escape(who)}</h3>'
+                   f'{ay_video(m["slug"], key, m["name"] + ": " + label, pre)}<ul>{items}</ul></li>')
+    back = L("aylanex/", d)
+    others = "".join(
+        f'<li><a href="{pre}aylanex/{o["slug"]}/{"index.html" if PREVIEW else ""}">{html.escape(o["name"])}</a></li>'
+        for o in MODULES if o["slug"] != m["slug"])
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <p class="crumb"><a href="{back}">aylanex</a> › {html.escape(m["group"])}</p>
+    <div class="prose"><p class="lead">{html.escape(m["purpose"])}</p></div>
+  </div>
+</section>
+<section class="section tight" aria-labelledby="levels">
+  <div class="wrap">
+    <h2 class="big" id="levels">What each person sees</h2>
+    <ul class="levels">{levels}</ul>
+    <p class="note center mt">Screens show fictional demonstration data. Captions are part of each video.</p>
+  </div>
+</section>
+{two_columns("What it does", "As standard", m["standard"], "Options you can set", m["options"], right_sub="Set up by your administrators to fit how you work.")}
+<section class="section tight">
+  <div class="wrap">
+    <div class="panel">
+      <h2>See {html.escape(m["name"])} for yourself</h2>
+      <p>Part of aylanex, hosted on Microsoft Azure in the UK and built by Solutionised Ltd, a Cyber Essentials certified company.</p>
+      <p class="btn-row"><a class="btn" href="{L('contact/', d)}">Ask for a demonstration</a> <a class="btn outline-light" href="{back}">All aylanex modules</a></p>
+    </div>
+    <nav class="other-mods mt" aria-label="Other modules"><p>Other modules:</p><ul>{others}</ul></nav>
+  </div>
+</section>
+"""
+    page(f"aylanex/{m['slug']}/", f"{m['name']} | aylanex | Solutionised",
+         f"{m['name']} in aylanex: {m['tagline']}. {m['purpose']}",
+         body, hero=(html.escape(m["name"]), html.escape(m["tagline"])), small=True)
+
+def skill_log_page():
+    d = 2
+    pts = "".join(f"<li>{html.escape(x)}</li>" for x in SKILL_LOG["points"])
+    body = f"""
+<section class="section">
+  <div class="wrap">
+    <p class="crumb"><a href="{L('aylanex/', d)}">aylanex</a> › Coming soon</p>
+    <div class="coming"><h2>Coming soon</h2><p>Skill Log is being built and is not available yet. Ask us to tell you when it is ready.</p></div>
+    <div class="prose mt"><p class="lead">{html.escape(SKILL_LOG["purpose"])}</p><ul>{pts}</ul></div>
+    <p class="center mt"><a class="btn navy" href="{L('contact/', d)}">Tell me when it's ready</a></p>
+  </div>
+</section>
+"""
+    page("aylanex/skill-log/", "Skill Log (coming soon) | aylanex | Solutionised",
+         "Skill Log, training management for aylanex, is coming soon.",
+         body, hero=("Skill Log", "Coming soon"), small=True)
 
 def video_block(title, src, poster, label, shorts=None):
     return f"""
@@ -691,7 +711,7 @@ REDIRECTS = [
     ("/Home*", "/"),
     ("/PRISMA-Security-Compliance*", "/security/"),
     ("/PRISMA*", "/aylanex/"),
-    ("/Incident-Management-System*", "/aylanex/"),
+    ("/Incident-Management-System*", "/aylanex/incident-management/"),
     ("/ScheduleBookerPro*", "/diarynex/"),
     ("/Find-Your-Solution*", "/"),
     ("/Contact-Us*", "/contact/"),
@@ -722,7 +742,7 @@ def config():
         "mimeTypes": {".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2"},
     }
     (OUT / "staticwebapp.config.json").write_text(json.dumps(cfg, indent=2) + "\n")
-    pages = ["", "aylanex/", "diarynex/", "security/", "about/", "contact/", "company/", "privacy/", "cookies/", "terms/", "accessibility/"]
+    pages = ["", "aylanex/"] + [f"aylanex/{m['slug']}/" for m in MODULES] + ["aylanex/skill-log/", "diarynex/", "security/", "about/", "contact/", "company/", "privacy/", "cookies/", "terms/", "accessibility/"]
     today = "2026-12-20"
     urls = "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>\n" for p in pages)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
