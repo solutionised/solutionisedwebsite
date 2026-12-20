@@ -25,6 +25,24 @@ COMPANY = {
     "ce_cert": "69378b22-d1a4-47d0-8637-d3ec86e3a2d9",
 }
 
+ORG_LD = {
+    "@context": "https://schema.org", "@type": "Organization", "name": "Solutionised", "legalName": "Solutionised Ltd",
+    "url": SITE + "/", "logo": SITE + "/assets/icon-512.png", "email": "enquiries@solutionised.com",
+    "address": {"@type": "PostalAddress", "streetAddress": "1 The Carriages, Northern Road", "addressLocality": "Kintore",
+                "addressRegion": "Aberdeenshire", "postalCode": "AB51 0TL", "addressCountry": "GB"},
+    "identifier": {"@type": "PropertyValue", "propertyID": "Companies House", "value": "SC887953"},
+    "brand": [{"@type": "Brand", "name": "aylanex"}, {"@type": "Brand", "name": "Diarynex"}],
+}
+
+def app_ld(name, desc, url, category):
+    return {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": name, "description": desc, "url": url,
+            "applicationCategory": category, "operatingSystem": "Web browser",
+            "publisher": {"@type": "Organization", "name": "Solutionised Ltd", "url": SITE + "/"}}
+
+def crumbs_ld(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}
+
 # ---------- icons (simple line icons, drawn for this site) ----------
 def icon(name):
     paths = {
@@ -69,7 +87,7 @@ def link(prefix, path):
         return prefix + (path + "index.html")
     return prefix + path if path else (prefix or "./")
 
-def page(path, title, description, body, hero=None, small=False, slides=False, player=False):
+def page(path, title, description, body, hero=None, small=False, slides=False, player=False, jsonld=None):
     depth = path.count("/")
     prefix = "../" * depth
     if path == "404":  # served at any depth, so it uses links from the site root
@@ -100,7 +118,7 @@ def page(path, title, description, body, hero=None, small=False, slides=False, p
 <meta property="og:image" content="{SITE}/assets/share.png">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1b2a5c">
+<meta name="theme-color" content="#1b2a5c">{"".join(chr(10) + '<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False).replace("</", "<\\/") + "</script>" for j in (jsonld or []))}
 <link rel="icon" href="{prefix}assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/styles.css?v={CSS_V}">{f'''
@@ -225,9 +243,9 @@ def home():
 </section>
 """
     page("", "Solutionised | UK software for compliance and online booking",
-         "Solutionised Ltd is a Scottish software company. We build aylanex, for safety, compliance and operations, and Diarynex, for online booking. UK hosted and Cyber Essentials certified.",
+         "Scottish software company behind aylanex, for safety and compliance, and Diarynex, for online booking. UK hosted and Cyber Essentials certified.",
          body, hero=("Innovative technology solutions to transform your challenges into opportunities",
-                     "Home of aylanex and Diarynex, built and supported in the UK"))
+                     "Home of aylanex and Diarynex, built and supported in the UK"), jsonld=[ORG_LD, {"@context": "https://schema.org", "@type": "WebSite", "name": "Solutionised", "url": SITE + "/"}])
 
 from aylanex_modules import MODULES, LEVELS, SKILL_LOG, PLATFORM_STANDARD, PLATFORM_OPTIONS
 
@@ -326,9 +344,10 @@ def aylanex():
   </div>
 </section>
 """
-    page("aylanex/", "aylanex | Safety, compliance and operations software | Solutionised",
-         "aylanex modules: Incident Management, Immediate Event Notification, Crisis Management, Business Risks (risk, COSHH and PUWER assessments), Change Management, Compliance Monitoring, DocuLibrary, Equipment Management and Carbon Measurement. UK hosted.",
-         body, hero=("aylanex", "Safety, compliance and operations software"), small=True, player=True)
+    page("aylanex/", "aylanex | Safety and compliance software | Solutionised",
+         "aylanex: nine modules for incidents, risk, COSHH, change, compliance, documents, equipment and carbon. Watch each module at every level.",
+         body, hero=("aylanex", "Safety, compliance and operations software"), small=True, player=True,
+         jsonld=[app_ld("aylanex", "Safety, compliance and operations software with modules for incidents, business risks, change, compliance, documents, equipment and carbon.", SITE + "/aylanex/", "BusinessApplication")])
     for m in MODULES:
         module_page(m)
     skill_log_page()
@@ -372,9 +391,11 @@ def module_page(m):
   </div>
 </section>
 """
-    page(f"aylanex/{m['slug']}/", f"{m['name']} | aylanex | Solutionised",
-         f"{m['name']} in aylanex: {m['tagline']}. {m['purpose']}",
-         body, hero=(html.escape(m["name"]), html.escape(m["tagline"])), small=True)
+    desc = m["purpose"] if len(m["purpose"]) <= 160 else m["tagline"] + ". Part of aylanex, UK-hosted safety and compliance software."
+    page(f"aylanex/{m['slug']}/", f"{m['name']} | aylanex"[:60],
+         desc,
+         body, hero=(html.escape(m["name"]), html.escape(m["tagline"])), small=True,
+         jsonld=[crumbs_ld([("aylanex", SITE + "/aylanex/"), (m["name"], SITE + f"/aylanex/{m['slug']}/")])])
 
 def skill_log_page():
     d = 2
@@ -396,8 +417,8 @@ def skill_log_page():
   </div>
 </section>
 """
-    page("aylanex/skill-log/", "Skill Log (coming soon) | aylanex | Solutionised",
-         "Skill Log, training management for aylanex, is coming soon.",
+    page("aylanex/skill-log/", "Skill Log (coming soon) | aylanex",
+         "Skill Log, training management for aylanex, is coming soon. See who must hold what training, and whether it is valid or expiring.",
          body, hero=("Skill Log", "Coming soon"), small=True)
 
 def video_block(title, src, poster, label, shorts=None):
@@ -558,9 +579,10 @@ def diarynex():
   </div>
 </section>
 """
-    page("diarynex/", "Diarynex | Online booking for UK sole traders and small teams | Solutionised",
-         "Diarynex makes your diary bookable online: 24/7 bookings, no commission on payments, automatic reminders and staff diaries. Built for salons, clinics and service professionals.",
-         body, hero=("Diarynex", "Your diary, bookable online"), small=True)
+    page("diarynex/", "Diarynex | Online booking for small teams | Solutionised",
+         "Diarynex makes your diary bookable online: 24/7 bookings, no commission, reminders and staff diaries, for salons, clinics and service professionals.",
+         body, hero=("Diarynex", "Your diary, bookable online"), small=True,
+         jsonld=[app_ld("Diarynex", "Online booking for UK sole traders and small teams: 24/7 bookings, no commission on payments, reminders and staff diaries.", SITE + "/diarynex/", "BusinessApplication")])
 
 def security():
     body = f"""
@@ -647,9 +669,16 @@ def contact():
          "Contact Solutionised Ltd about aylanex, Diarynex or a software project.",
          body, hero=("Contact Us", None), small=True)
 
+LEGAL_DESC = {
+    "privacy/": "How Solutionised Ltd handles personal data on solutionised.com: what we collect, why, who we share it with and your rights.",
+    "cookies/": "The solutionised.com website sets no cookies and uses no advertising, tracking or analytics cookies.",
+    "terms/": "The terms of use for the solutionised.com website, run by Solutionised Ltd, a company registered in Scotland.",
+    "accessibility/": "How the solutionised.com website is built to be usable by everyone, and how to tell us if something is hard to use.",
+}
+
 def legal(path, title, h1, paras):
     body = f'<section class="section"><div class="wrap prose">{paras}</div></section>'
-    page(path, f"{title} | Solutionised", f"{title} for the Solutionised website.", body, hero=(h1, None), small=True)
+    page(path, f"{title} | Solutionised", LEGAL_DESC.get(path, f"{title} for the Solutionised website."), body, hero=(h1, None), small=True)
 
 def legal_pages():
     e = COMPANY["email"]
