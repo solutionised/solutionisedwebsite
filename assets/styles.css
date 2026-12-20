@@ -211,3 +211,8 @@ h2.group { font-size: clamp(1.4rem, 2.4vw, 1.8rem); text-align: center; margin-b
 .coming { border: 2px dashed #9aa6c4; border-radius: var(--radius); padding: 18px 20px; text-align: center; background: #f7f8fc; }
 .coming h2 { font-size: 1.25rem; margin-bottom: .3em; color: var(--navy); }
 .coming p { margin: 0; color: var(--ink-2); }
+
+/* Two buttons side by side in a black panel */
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.btn.outline-light { background: transparent; color: var(--white); border: 2px solid var(--white); }
+.btn.outline-light:hover { background: rgba(255, 255, 255, .12); }

@@ -476,7 +476,7 @@ def diarynex():
     <div class="panel">
       <h2>Ready to get started?</h2>
       <p>Diarynex is a trading name of Solutionised Ltd. Hosted on Microsoft Azure in the UK and protected by Cloudflare.</p>
-      <p><a class="btn" href="https://www.diarynex.com">Visit diarynex.com</a></p>
+      <p class="btn-row"><a class="btn" href="https://www.diarynex.com">Visit diarynex.com</a> <a class="btn outline-light" href="mailto:enquiries@diarynex.com">Email enquiries@diarynex.com</a></p>
     </div>
   </div>
 </section>
