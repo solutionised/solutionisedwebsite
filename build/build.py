@@ -606,11 +606,6 @@ def security():
     </ul>
     <h2>Where your data is kept</h2>
     <p>Aylanex and Diarynex store customer data on Microsoft Azure in the UK South region. Our websites are protected by Cloudflare.</p>
-    <h2>Product security pages</h2>
-    <ul>
-      <li><a href="https://app.diarynex.com/security">Diarynex security</a></li>
-      <li><a href="https://www.aylanex.com">Aylanex</a> (ask us for our security and compliance pack)</li>
-    </ul>
     <h2>Reporting a security issue</h2>
     <p>If you think you have found a security problem in any Solutionised website or product, please email <a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a> with "Security" in the subject. Our <a href="../.well-known/security.txt">security.txt</a> has the details.</p>
   </div>
