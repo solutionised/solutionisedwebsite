@@ -402,7 +402,7 @@ def security():
   <div class="wrap prose">
     <h2>Certification and registration</h2>
     <ul>
-      <li><strong>Cyber Essentials:</strong> {COMPANY['name']} holds Cyber Essentials (the self-assessed level, not Cyber Essentials Plus), certificate {COMPANY['ce_cert']}. It is renewed every year.</li>
+      <li><strong>Cyber Essentials:</strong> {COMPANY['name']} holds Cyber Essentials certification, certificate {COMPANY['ce_cert']}. It is renewed every year.</li>
       <li><strong>Information Commissioner's Office:</strong> registration {COMPANY['ico']}. You can check it on the ICO's public register.</li>
     </ul>
     <h2>Where your data is kept</h2>
