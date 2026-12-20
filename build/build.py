@@ -563,7 +563,7 @@ def security():
   <div class="wrap prose">
     <h2>Certification and registration</h2>
     <ul>
-      <li><strong>Cyber Essentials:</strong> {COMPANY['name']} holds Cyber Essentials certification, certificate {COMPANY['ce_cert']}. It is renewed every year.</li>
+      <li><strong>Cyber Essentials:</strong> {COMPANY['name']} holds Cyber Essentials certification, certificate {COMPANY['ce_cert']}, issued 25 November 2026. It is renewed every year.</li>
       <li><strong>Information Commissioner's Office:</strong> registration {COMPANY['ico']}. You can check it on the ICO's public register.</li>
     </ul>
     <h2>Where your data is kept</h2>
@@ -685,7 +685,7 @@ def company():
         <dt>Company number</dt><dd><a href="https://find-and-update.company-information.service.gov.uk/company/{COMPANY['number']}">{COMPANY['number']}</a></dd>
         <dt>Registered office</dt><dd>{COMPANY['office'].replace(', ', '<br>')}</dd>
         <dt>Data protection</dt><dd>Registered with the Information Commissioner's Office, {COMPANY['ico']}</dd>
-        <dt>Cyber Essentials</dt><dd>Certificate {COMPANY['ce_cert']}</dd>
+        <dt>Cyber Essentials</dt><dd>Certificate {COMPANY['ce_cert']}, issued 25 November 2026</dd>
         <dt>Products</dt><dd>aylanex and Diarynex are products of {COMPANY['name']}. Diarynex is a trading name of {COMPANY['name']}.</dd>
         <dt>Email</dt><dd><a href="mailto:{COMPANY['email']}">{COMPANY['email']}</a></dd>
       </dl>
